@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .vscode/
+
+# Guía de contexto de Claude Code (solo local)
+CLAUDE.md
