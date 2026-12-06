@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sokoban: búsqueda con restricciones</title>
+  <link rel="stylesheet" href="css/estilo.css">
+  <!-- Three.js local (sin internet). OrbitControls importa "three" por nombre. -->
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js" } }
+  </script>
+</head>
+<body>
+  <header class="encabezado">
+    <h1>Reacomodo de cajas en un almacén</h1>
+    <p>Búsqueda con restricciones: BFS, A* con heurísticas hN, hM, hE y poda de posiciones muertas</p>
+  </header>
+
+  <main class="app">
+    <!-- Izquierda: controles -->
+    <div class="columna">
+      <section class="tarjeta" aria-labelledby="t-escenario">
+        <h2 id="t-escenario">Escenario</h2>
+        <div class="grupo">
+          <label class="campo" for="sel-escenario">Mapa</label>
+          <select id="sel-escenario"></select>
+        </div>
+        <div class="grupo" id="grupo-texto" hidden>
+          <label class="campo" for="texto-mapa">Mapa en texto</label>
+          <textarea id="texto-mapa" spellcheck="false"></textarea>
+          <p class="nota"># pared, $ caja, . destino, @ montacargas, * caja en destino, + montacargas en destino. Hasta 20 × 20.</p>
+        </div>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="t-algoritmo">
+        <h2 id="t-algoritmo">Algoritmo</h2>
+        <div class="grupo">
+          <label class="campo" for="sel-config">Configuración</label>
+          <select id="sel-config"></select>
+          <div class="personalizada" id="personalizada" hidden>
+            <div class="grupo">
+              <label class="campo" for="sel-algoritmo">Algoritmo</label>
+              <select id="sel-algoritmo"></select>
+            </div>
+            <div class="grupo">
+              <label class="campo" for="sel-heuristica">Heurística</label>
+              <select id="sel-heuristica"></select>
+            </div>
+            <div class="casillas">
+              <label><input type="checkbox" id="chk-esquina"> Poda de esquinas</label>
+              <label><input type="checkbox" id="chk-estatica"> Poda de muerte estática</label>
+            </div>
+          </div>
+        </div>
+        <button class="principal" id="btn-ejecutar" type="button">
+          <span class="girador" id="girador" hidden></span>
+          <span id="txt-ejecutar">Ejecutar búsqueda</span>
+        </button>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="t-leyenda">
+        <h2 id="t-leyenda">Leyenda</h2>
+        <div class="leyenda">
+          <span class="muestra pared"></span><span>Pared</span>
+          <span class="muestra suelo"></span><span>Celda libre</span>
+          <span class="muestra destino"></span><span>Destino</span>
+          <span class="muestra caja"></span><span>Caja</span>
+          <span class="muestra caja-ok"></span><span>Caja en destino</span>
+          <span class="muestra montacargas"></span><span>Montacargas</span>
+          <span class="muestra rastro"></span><span>Recorrido de la ruta final</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Centro: tablero y reproductor -->
+    <div class="columna">
+      <div class="aviso info" id="aviso" role="status" aria-live="polite">Elige un escenario y un algoritmo, y ejecuta la búsqueda.</div>
+
+      <section class="tarjeta">
+        <div class="marco-tablero">
+          <canvas id="tablero" aria-label="Tablero del almacén"></canvas>
+          <div class="cubierta" id="cubierta" hidden><span class="girador"></span><span>Buscando…</span></div>
+        </div>
+
+        <div class="reproductor" id="reproductor">
+          <div class="botones">
+            <button type="button" id="btn-inicio" title="Ir al inicio" aria-label="Ir al inicio">⏮</button>
+            <button type="button" id="btn-atras" title="Paso anterior" aria-label="Paso anterior">◀</button>
+            <button type="button" id="btn-reproducir" title="Reproducir o pausar" aria-label="Reproducir">▶</button>
+            <button type="button" id="btn-adelante" title="Paso siguiente" aria-label="Paso siguiente">▶|</button>
+            <button type="button" id="btn-final" title="Ir al final" aria-label="Ir al final">⏭</button>
+            <button type="button" id="btn-3d" hidden>Ver solución en 3D</button>
+            <span class="fase" id="fase">Sin datos</span>
+          </div>
+          <input type="range" id="barra" min="0" max="0" value="0" aria-label="Posición de la animación">
+          <div class="velocidad">
+            <label for="velocidad">Velocidad</label>
+            <input type="range" id="velocidad" min="0" max="100" value="45">
+            <output id="txt-velocidad" for="velocidad"></output>
+          </div>
+        </div>
+      </section>
+
+      <section class="tarjeta" id="tarjeta-ruta" hidden>
+        <h2>Ruta final <span id="resumen-ruta" style="text-transform:none;letter-spacing:0"></span></h2>
+        <div class="ruta" id="ruta"></div>
+        <p class="nota">Las flechas en negritas son empujes.</p>
+      </section>
+    </div>
+
+    <!-- Derecha: contadores, gráfica y métricas -->
+    <div class="columna col-metricas">
+      <section class="tarjeta" aria-labelledby="t-contadores">
+        <h2 id="t-contadores">Exploración</h2>
+        <div class="contadores">
+          <div class="contador por-revisar"><div class="valor" id="c-por-revisar">0</div><div class="etiqueta">Por revisar</div></div>
+          <div class="contador revisados"><div class="valor" id="c-revisados">0</div><div class="etiqueta">Revisados</div></div>
+          <div class="contador descartados"><div class="valor" id="c-descartados">0</div><div class="etiqueta">Descartados</div></div>
+        </div>
+        <p class="nota">Por revisar = tamaño de la frontera. Descartados = podas y h = ∞.</p>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="t-grafica">
+        <h2 id="t-grafica">Tamaño de la frontera</h2>
+        <canvas id="grafica" aria-label="Gráfica del tamaño de la frontera"></canvas>
+        <p class="nota" id="nota-grafica">Eje horizontal: estados revisados.</p>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="t-busqueda">
+        <h2 id="t-busqueda">Métricas de búsqueda</h2>
+        <div id="metricas-busqueda"><p class="vacio">Aún no hay resultados.</p></div>
+        <p class="nota">Corrida de medición en Python, sin registro de eventos.</p>
+      </section>
+
+      <section class="tarjeta" aria-labelledby="t-animacion">
+        <h2 id="t-animacion">Métricas de animación</h2>
+        <div id="metricas-animacion"><p class="vacio">Aún no hay animación.</p></div>
+        <p class="nota">Medidas en el navegador. Nunca se suman al tiempo de búsqueda.</p>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="dialogo-3d" id="dialogo-3d" aria-labelledby="t-3d">
+    <div class="barra">
+      <h2 id="t-3d">Solución en 3D</h2>
+      <span class="fase" id="fase-3d"></span>
+      <button type="button" id="btn-3d-reproducir">Pausa</button>
+      <button type="button" id="btn-3d-reiniciar">Reiniciar</button>
+      <button type="button" id="btn-3d-cerrar">Cerrar</button>
+    </div>
+    <div id="contenedor-3d"></div>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

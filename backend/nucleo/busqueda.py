@@ -1,8 +1,20 @@
 """Esqueleto común de búsqueda (Algoritmo 1 del PDF).
 
-BFS y A* comparten el mismo ciclo y solo cambian la frontera:
-- sin heurística: cola FIFO (BFS);
-- con heurística: cola de prioridad por f = g + h, desempate por menor h (A*).
+Todos los algoritmos comparten el mismo ciclo y solo cambian la frontera:
+- "bfs":   cola FIFO (anchura). Óptimo con costo uniforme. Medido.
+- "astar": cola de prioridad por f = g + h, desempate por menor h. Óptimo. Medido.
+- "dfs":   pila (profundidad), con visitados. No óptimo. Referencia, no se mide.
+
+Equivalencias con el A* del cuaderno de clase (resources/Greedy_first_Search):
+  vecinos / lista_abierta (heapq)  ->  frontera
+  visitados (set)                  ->  cerrados (y g para los descubiertos)
+  g_costo (dict)                   ->  g
+  tupla (f, g, nodo, ruta)         ->  prioridad (f, h); la ruta se reconstruye con padre
+
+Repetidos: A* vuelve a meter un estado si lo encuentra con menor g (puede pasar
+antes de cerrarlo). BFS y DFS ignoran todo estado ya descubierto, como
+el conjunto de visitados de los cuadernos; en BFS da lo mismo, porque el primer
+camino que encuentra a un estado ya es el más corto.
 
 Convenciones (deben coincidir con la Tabla 4 del PDF):
 - La prueba de meta se hace al sacar un estado de la frontera, igual en BFS y
@@ -15,6 +27,12 @@ Convenciones (deben coincidir con la Tabla 4 del PDF):
   h = ∞. Cada estado descartado se cuenta una sola vez, en la primera regla
   que lo elimina.
 - El conjunto de visitados y el de cerrados guardan enteros (codificacion.py).
+
+Registro (solo en la corrida de visualización): tuplas (tipo, código, extra).
+- (FRONTERA, código, None): un estado entra a la frontera.
+- (EXPANDIR, código, tamaño de la frontera justo después de sacarlo).
+- (DESCARTAR, código, nombre de la regla).
+ejecucion.compactar_registro lo convierte en pasos para la interfaz.
 """
 
 from __future__ import annotations
@@ -25,7 +43,7 @@ from time import perf_counter
 from typing import Callable, Sequence
 
 from .codificacion import codificar
-from .estructuras import ColaFIFO, ColaPrioridad
+from .estructuras import ColaFIFO, ColaPrioridad, Pila
 from .modelo import Estado, Mapa, Sucesor, es_meta, mover, sucesores
 
 # Resultado de una corrida.
@@ -45,6 +63,9 @@ H_INFINITA = "h_inf"
 Poda = tuple[str, Callable[[Sucesor], bool]]
 Heuristica = Callable[[Estado], float]
 
+ALGORITMOS = ("bfs", "astar", "dfs")
+CON_HEURISTICA = {"astar"}
+
 CADA_CUANTO_RELOJ = 256  # expansiones entre revisiones del límite de tiempo
 
 
@@ -56,7 +77,13 @@ class Resultado:
     generados: int
     memoria_max: int
     descartados: dict[str, int] = field(default_factory=dict)
-    tiempo_ms: float = 0.0
+    tiempo_ms: float = 0.0              # solo el ciclo de búsqueda
+    tiempo_preparacion_ms: float = 0.0  # heurística y podas (lo llena ejecucion.ejecutar)
+
+    @property
+    def tiempo_total_ms(self) -> float:
+        """Tiempo de búsqueda que se reporta: preparación + ciclo."""
+        return self.tiempo_preparacion_ms + self.tiempo_ms
 
     @property
     def costo(self) -> int | None:
@@ -82,12 +109,33 @@ def buscar(
     limite_tiempo_s: float | None = 30.0,
     limite_estados: int | None = 300_000,
     registro: list | None = None,
+    algoritmo: str | None = None,
 ) -> Resultado:
-    """Búsqueda en el espacio de estados. Con registro=None no se guarda ningún evento."""
+    """Búsqueda en el espacio de estados. Con registro=None no se guarda ningún evento.
+
+    algoritmo=None elige "astar" si hay heurística y "bfs" si no.
+    """
+    if algoritmo is None:
+        algoritmo = "astar" if heuristica is not None else "bfs"
+    if algoritmo not in ALGORITMOS:
+        raise ValueError(f"Algoritmo desconocido: {algoritmo}")
+    if (algoritmo in CON_HEURISTICA) != (heuristica is not None):
+        raise ValueError(f"{algoritmo} {'necesita' if algoritmo in CON_HEURISTICA else 'no usa'} heurística.")
+
     t0 = perf_counter()
     F = mapa.F
     con_h = heuristica is not None
-    frontera = ColaPrioridad() if con_h else ColaFIFO()
+    es_astar = algoritmo == "astar"
+    es_dfs = algoritmo == "dfs"
+    if algoritmo == "bfs":
+        frontera = ColaFIFO()
+    elif es_dfs:
+        frontera = Pila()
+    else:
+        frontera = ColaPrioridad()
+
+    def prioridad(gt: int, ht: float):
+        return (gt + ht, ht)
 
     descartados = {nombre: 0 for nombre, _ in podas}
     if con_h:
@@ -114,7 +162,7 @@ def buscar(
             if registro is not None:
                 registro.append((DESCARTAR, c0, H_INFINITA))
             return fin(SIN_SOLUCION)
-        frontera.agregar((c0, inicial), (h0, h0))
+        frontera.agregar((c0, inicial), prioridad(0, h0))
     else:
         frontera.agregar((c0, inicial))
     if registro is not None:
@@ -123,22 +171,30 @@ def buscar(
     while frontera:
         c, s = frontera.sacar()
         if c in cerrados:
-            continue  # entrada obsoleta (solo pasa en A*)
+            continue  # entrada obsoleta (solo pasa en A*, que reabre con menor g)
         if es_meta(mapa, s):
             return fin(SOLUCION, c)
 
         cerrados.add(c)
         expandidos += 1
         if registro is not None:
-            registro.append((EXPANDIR, c, None))
+            registro.append((EXPANDIR, c, len(frontera)))  # tamaño de la frontera al sacarlo
 
         gt = g[c] + 1
-        for suc in sucesores(mapa, s):
+        hijos = sucesores(mapa, s)
+        if es_dfs:
+            hijos.reverse()  # en la pila sale primero el último: así se explora arriba, abajo, izq., der.
+        for suc in hijos:
             generados += 1
             t = suc.estado
             ct = codificar(t, F)
-            if ct in cerrados or ct in muertos or gt >= g.get(ct, math.inf):
-                continue  # repetido o ya descartado
+            if ct in cerrados or ct in muertos:
+                continue  # ya expandido o ya descartado
+            if es_astar:
+                if gt >= g.get(ct, math.inf):
+                    continue  # ya en la frontera con un camino igual o mejor
+            elif ct in g:
+                continue  # ya descubierto (visitados de los cuadernos)
 
             motivo = None
             if suc.empuje:
@@ -160,7 +216,7 @@ def buscar(
             g[ct] = gt
             padre[ct] = (c, suc.direccion)
             if con_h:
-                frontera.agregar((ct, t), (gt + ht, ht))
+                frontera.agregar((ct, t), prioridad(gt, ht))
             else:
                 frontera.agregar((ct, t))
             if registro is not None:
@@ -180,7 +236,13 @@ def buscar(
 
 def bfs(mapa: Mapa, inicial: Estado, **opciones) -> Resultado:
     """BFS: el esqueleto sin heurística (cola FIFO)."""
-    return buscar(mapa, inicial, heuristica=None, **opciones)
+    return buscar(mapa, inicial, heuristica=None, algoritmo="bfs", **opciones)
+
+
+def dfs(mapa: Mapa, inicial: Estado, **opciones) -> Resultado:
+    """DFS con visitados: el esqueleto con una pila. Referencia, no óptimo."""
+    return buscar(mapa, inicial, heuristica=None, algoritmo="dfs", **opciones)
+
 
 
 def _reconstruir(mapa: Mapa, inicial: Estado, padre: dict[int, tuple[int, int]], meta: int) -> list[Sucesor]:

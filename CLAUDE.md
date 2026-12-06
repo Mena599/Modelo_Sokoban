@@ -67,6 +67,8 @@ El bloqueo 2 × 2 queda como trabajo futuro, no se implementa en la versión med
 | A* + hE + esquinas + estática | Cola de prioridad por f | Óptima | Medida (mejorada) |
 | DFS | Pila, con visitados | No óptima | Referencia; no se mide |
 
+Solo se implementan los algoritmos de esta tabla. La búsqueda voraz (GBFS) y Hill Climbing de los cuadernos de clase en `resources/` no están en el PDF ni en el plan: no se agregan (decisión del equipo, 6 de diciembre de 2026). Los cuadernos solo sirven como referencia de estilo: su A* usa la misma estructura que nuestro esqueleto (`lista_abierta` = frontera, `visitados` = cerrados, `g_costo` = g).
+
 Cada regla de poda es un interruptor independiente. La comparación de podas se hace activando y desactivando cada una.
 
 **Orden fijo de las podas:** esquina → muerte estática → h = ∞. Así un estado con una caja en celda muerta se cuenta en una sola regla, y los descartes son reproducibles.
@@ -136,6 +138,7 @@ Integradora_Sokoban/
 │   │   ├── heuristicas.py    # hN, hM, hE
 │   │   ├── estructuras.py    # cola FIFO y cola de prioridad
 │   │   ├── busqueda.py       # BFS y A* con registro opcional
+│   │   ├── ejecucion.py      # configs de la Tabla 3, corrida de medición y de visualización
 │   │   └── metricas.py       # cronómetro y estadísticas
 │   ├── escenarios/
 │   │   ├── cargador.py       # lee el formato # $ . @ *
@@ -161,6 +164,10 @@ Integradora_Sokoban/
 │       └── three/            # three.module.js y licencia MIT, copiados localmente
 │
 ├── tests/                    # pytest, sin levantar el servidor
+│   ├── espacio_completo.py   # espacio alcanzable con h* exacto (compartido)
+│   ├── test_api.py           # cliente de pruebas de Flask
+│   ├── test_ejecucion.py
+│   ├── test_referencia.py    # DFS
 │   ├── test_modelo.py
 │   ├── test_poda.py
 │   ├── test_heuristicas.py   # admisibilidad contra BFS
@@ -213,7 +220,27 @@ Estado serializado como un solo entero: posición del montacargas y posiciones d
 - Paso 4 hecho. `nucleo/estructuras.py`: `ColaFIFO`, `Pila` y `ColaPrioridad` (montículo con desempate por orden de llegada). `nucleo/busqueda.py`: un solo esqueleto `buscar(mapa, inicial, heuristica, podas, limite_tiempo_s, limite_estados, registro)`; sin heurística es BFS (FIFO), con heurística es A* (prioridad (g + h, h)). Devuelve `Resultado` con resultado, camino, expandidos, generados, memoria_max, descartados por regla, tiempo_ms, costo, empujes y penetrancia.
 - Convenciones del esqueleto: prueba de meta al sacar de la frontera (igual en BFS y A*); la meta no cuenta como expandida; las podas son pares `(nombre, función(sucesor) -> bool)`, se evalúan solo tras un empuje y en el orden recibido, y luego h = ∞; cada estado descartado se cuenta una vez. Con `registro=None` no se registra nada; si es una lista, recibe tuplas `(tipo, código, regla)` con tipo `expandir`, `frontera` o `descartar`.
 - Dato de la corrida piloto preliminar: BFS resuelve los 15 escenarios en ≤ 32 ms y ≤ 9 402 expandidos (el máximo es dificil/mano_2). Los límites de 30 s y 300 000 estados no se alcanzan.
-- Siguiente: paso 5 (A* con hN y hM en `heuristicas.py`).
+- Paso 5 hecho. `nucleo/heuristicas.py`: `crear_hN(mapa)` y `crear_hM(mapa)` devuelven funciones Estado -> número; `HEURISTICAS` las da por nombre. `_asignacion_minima(tabla, n, nombre)` sirve también para hE en el paso 7 (con la tabla de distE). A* es `buscar(mapa, inicial, heuristica=crear_hM(mapa))`.
+- **Memo de heurísticas** (decisión de implementación, documentarla en el artículo): toda heurística guarda su valor por configuración de cajas, porque caminar no cambia h. No altera valores ni nodos, solo el tiempo (hM baja unas 3 veces). Se aplica igual a todas, y su tamaño no cuenta en la métrica de memoria. Cada `crear_*` empieza con memo vacío.
+- `tests/test_heuristicas.py` calcula h* exacto en todo el espacio alcanzable de los 15 mapas y comprueba admisibilidad, consistencia, hN ≤ hM y que A* da el costo de BFS.
+- Paso 6 hecho. `nucleo/distancias.py`: `distancias_empuje(mapa)` da la tabla distE[celda][destino] (BFS hacia atrás jalando, `math.inf` si no hay camino) y `celdas_muertas(tabla)`. Es la precomputación única con dos usos: muerte estática y hE. `nucleo/poda.py`: `crear_podas(mapa, esquina, estatica, tabla_distE=None)` devuelve la lista en el orden fijo; cada poda revisa solo la caja empujada (`suc.caja_hasta`). Pasar `tabla_distE` evita calcularla dos veces cuando también se usa hE.
+- `tests/espacio_completo.py`: espacio alcanzable con h* exacto, compartido por las pruebas. `tests/test_poda.py` comprueba que ninguna regla descarta un estado con solución en los 15 mapas, que toda esquina es muerta estática y que el óptimo se conserva con las 4 combinaciones de poda.
+- Hallazgo para el artículo: como toda esquina sin destino es también muerta estática, activar la regla de esquinas además de la estática no reduce nodos; solo cambia en qué regla se cuenta el descarte. Sola, la estática poda igual o más que la de esquinas (en dificil/generado_301, BFS: 6 139 → 2 318 con esquinas, 637 con estática).
+- Paso 7 hecho. `crear_hE(mapa, tabla_distE=None)` en `heuristicas.py`; está en `HEURISTICAS`, así que las pruebas genéricas (admisibilidad, consistencia, óptimo) la cubren. Para la config mejorada se calcula `tabla = distancias_empuje(mapa)` una vez y se pasa a `crear_hE` y a `crear_podas`.
+- Resultados preliminares (expandidos, dificil): BFS 147–9 402; A* + hN 54–4 764; A* + hM + esquinas 54–1 870; A* + hE + esquinas + estática 54–1 629. En dificil/generado_301: 6 139 → 4 764 → 1 870 → 568. El costo es igual en las 4 configs de los 15 mapas.
+- Paso 8 hecho. `nucleo/ejecucion.py`: `CONFIGURACIONES` (las 4 de la Tabla 3, por clave `bfs`, `astar_hN`, `astar_hM_esq`, `astar_hE_esq_est`), `configuracion_personalizada(heuristica, esquina, estatica)`, `preparar`, `corrida_medicion` y `corrida_visualizacion`. `nucleo/metricas.py`: `Cronometro`, `promedio_y_desviacion` (muestral, n − 1), `reduccion` y `resultado_a_dict` (JSON).
+- **Tiempo de búsqueda = preparación + ciclo** (decisión): `Resultado.tiempo_total_ms`. La preparación (distE, heurística, podas) se reporta aparte en `tiempo_preparacion_ms`; cuesta < 0.1 ms en estos tableros.
+- **Registro compactado por pasos**: `compactar_registro` agrupa los eventos por expansión. Cada `Paso` trae el tablero expandido (coordenadas), frontera tras agregar sucesores, nuevos y descartados del paso, y acumulados. Si hay más de `MAX_PASOS` = 2 000 expansiones guarda uno de cada k (más el último); los acumulados siguen exactos. En dificil, BFS y A* + hN se recortan (k = 2 a 5). En A*, la frontera incluye entradas obsoletas (borrado perezoso), igual que la métrica de memoria.
+- Límites en `ejecucion.py`: medición 30 s, visualización 10 s, 300 000 estados.
+- Algoritmo de referencia DFS: `buscar(..., algoritmo="bfs" | "astar" | "dfs")`; por omisión es "astar" con heurística y "bfs" sin ella. BFS y DFS ignoran estados ya descubiertos (visitados); A* reabre con menor g. DFS mete los hijos al revés para explorar arriba, abajo, izquierda, derecha. `Configuracion` tiene `algoritmo` y `medida`; `REFERENCIA` = {`dfs`}. `configuracion_personalizada(algoritmo, heuristica, esquina, estatica)`. Pruebas en `tests/test_referencia.py`.
+- Contraste útil para la presentación: DFS encuentra solución en los 15 mapas, pero con costos de hasta 100 donde el óptimo es 16 (dificil/mano_1).
+- Paso 9 hecho. `backend/app.py` (`crear_app()`: sirve `frontend/` y registra la API; ValueError -> 400 con `{"error": ...}`), `backend/api/escenarios.py` (`GET /api/escenarios`, `GET /api/escenarios/<nivel>/<nombre>`; solo lee archivos que aparecen en `listar_escenarios`), `backend/api/busqueda.py` (`GET /api/configuraciones`, `POST /api/ejecutar`) y `run.py` (`--puerto`, `--sin-navegador`, `threaded=True`).
+- `POST /api/ejecutar` recibe `escenario` (id `nivel/nombre`) o `texto` (mapa pegado, máx. 20 × 20 y 2 000 caracteres), y `configuracion` (clave o `{algoritmo, heuristica, esquina, estatica}`), y opcional `max_pasos`. Responde `{escenario, configuracion, medicion, visualizacion}`: `medicion` son las métricas sin registro y `visualizacion` trae `pasos`, `camino`, `k`, `recortado` y `total_pasos`. Las coordenadas van como `[fila, columna]`.
+- `tests/test_api.py` usa el cliente de pruebas de Flask (sin servidor).
+- Paso 10 hecho. Frontend en módulos ES sin framework: `index.html` (import map a `vendor/three/three.module.js`), `css/estilo.css`, y en `js/`: `api.js`, `tablero2d.js` (canvas), `reproductor.js` (exploración y luego ruta; velocidad logarítmica de 1 a 2 000 pasos/s), `graficaFrontera.js`, `panelMetricas.js`, `escena3d.js` y `main.js`. Three.js 0.187.0 (MIT) vendorizado con `OrbitControls.js`; `escena3d.js` se carga con import dinámico solo al pulsar "Ver solución en 3D".
+- La interfaz muestra la ruta final y el botón 3D solo al terminar la exploración. El tiempo de animación se mide en el navegador, solo mientras se reproduce, y se marca si hubo saltos manuales; nunca se suma al de búsqueda. Si la corrida de visualización termina distinto que la de medición (límite de 10 s), se avisa.
+- Parámetros de URL para capturas: `escenario`, `config`, `auto=1`, `fin=1`, `vista=3d`, `velocidad` (0..100). Verificado con capturas de Edge sin ventana (escritorio, ventana angosta y 3D con SwiftShader).
+- Siguiente: paso 11 (corrida piloto).
 - Convenciones del núcleo: las celdas libres L se numeran 0..F-1 en orden de fila y columna; un estado es `Estado(montacargas, cajas)` con índices y cajas ordenadas; `mapa.vecino[i][d]` da la celda vecina o -1 (pared). Orden fijo de direcciones: arriba, abajo, izquierda, derecha.
 - Documento de reparto de tareas: Google Doc "Reparto de tareas: Integradora".
 - Faltan en el artículo: resumen y palabras clave, objetivos, conclusiones y trabajo futuro, revisión de literatura breve, y el formato de dos columnas.
