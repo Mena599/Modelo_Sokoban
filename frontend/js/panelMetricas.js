@@ -54,6 +54,9 @@ export function mostrarBusqueda(contenedor, medicion, configuracion) {
     ["Nodos expandidos", nd(medicion.expandidos)],
     ["Nodos generados", nd(medicion.generados)],
     ["Memoria máxima (estados)", nd(medicion.memoria_max)],
+    // Qué tan rápido se ramifica la búsqueda: b* = 1 si va directo a la meta; más alto = explora más.
+    ["Ramificación efectiva b*", nd(medicion.ramificacion_efectiva, (x) => decimal(x, 3))],
+    ["Ramificación promedio (gen. / exp.)", nd(medicion.ramificacion_promedio, (x) => decimal(x, 2))],
     ["Penetrancia ℓ / N", nd(medicion.penetrancia, (x) => decimal(x, 4))],
   ];
   const reglas = Object.entries(medicion.descartados);

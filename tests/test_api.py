@@ -27,16 +27,19 @@ def test_lista_de_escenarios(cliente):
     r = cliente.get("/api/escenarios")
     assert r.status_code == 200
     datos = r.get_json()
-    assert list(datos) == ["facil", "medio", "dificil"]
-    assert sum(len(v) for v in datos.values()) == 15
-    assert datos["facil"][0] == {"id": "facil/generado_101", "nivel": "facil", "nombre": "generado_101"}
+    assert list(datos) == ["facil", "medio", "dificil", "demo"]
+    assert sum(len(datos[n]) for n in ("facil", "medio", "dificil")) == 15
+    assert datos["facil"][0] == {"id": "facil/1_destinos_cercanos", "nivel": "facil",
+                                 "nombre": "1_destinos_cercanos", "origen": 103}
+    assert datos["demo"] == [{"id": "demo/caja_contra_la_pared", "nivel": "demo",
+                              "nombre": "caja_contra_la_pared", "origen": None}]
 
 
 def test_detalle_de_escenario(cliente):
-    r = cliente.get("/api/escenarios/facil/mano_1")
+    r = cliente.get("/api/escenarios/facil/5_una_caja_sala_abierta")
     assert r.status_code == 200
     d = r.get_json()
-    assert (d["id"], d["filas"], d["columnas"], d["n_cajas"]) == ("facil/mano_1", 5, 5, 1)
+    assert (d["id"], d["filas"], d["columnas"], d["n_cajas"]) == ("facil/5_una_caja_sala_abierta", 5, 5, 1)
     assert d["montacargas"] == [3, 3]
     assert d["cajas"] == [[2, 2]]
     assert d["destinos"] == [[1, 1]]
@@ -46,7 +49,7 @@ def test_detalle_de_escenario(cliente):
 
 @pytest.mark.parametrize("ruta", [
     "/api/escenarios/facil/no_existe",
-    "/api/escenarios/imposible/mano_1",
+    "/api/escenarios/imposible/1_destinos_cercanos",
     "/api/escenarios/..%2F..%2Frun/py",
 ])
 def test_escenario_inexistente(cliente, ruta):
@@ -69,7 +72,7 @@ def test_configuraciones(cliente):
 
 @pytest.mark.parametrize("clave", list(CONFIGURACIONES) + ["dfs"])
 def test_ejecutar_cada_configuracion(cliente, clave):
-    r = ejecutar(cliente, escenario="medio/mano_1", configuracion=clave)
+    r = ejecutar(cliente, escenario="medio/2_vuelta_al_bloque", configuracion=clave)
     assert r.status_code == 200
     d = r.get_json()
     assert d["configuracion"]["clave"] == clave
@@ -84,8 +87,8 @@ def test_ejecutar_cada_configuracion(cliente, clave):
 
 
 def test_ejecutar_respuesta_completa(cliente):
-    d = ejecutar(cliente, escenario="facil/mano_1", configuracion="bfs").get_json()
-    assert d["escenario"]["id"] == "facil/mano_1"
+    d = ejecutar(cliente, escenario="facil/5_una_caja_sala_abierta", configuracion="bfs").get_json()
+    assert d["escenario"]["id"] == "facil/5_una_caja_sala_abierta"
     paso = d["visualizacion"]["pasos"][0]
     assert set(paso) == {"expandidos", "montacargas", "cajas", "frontera", "nuevos",
                          "descartados_paso", "descartados"}
@@ -95,12 +98,13 @@ def test_ejecutar_respuesta_completa(cliente):
     assert set(d["visualizacion"]["camino"][0]) == {"direccion", "empuje", "montacargas", "cajas"}
     traza = d["visualizacion"]["traza"]
     assert len(traza["filas"]) == len(d["visualizacion"]["pasos"])
-    assert set(traza["filas"][0]) == {"paso", "nodo", "g", "h", "f", "lista_abierta", "lista_cerrada", "recortado"}
+    assert set(traza["filas"][0]) == {"paso", "nodo", "g", "h", "f", "lista_abierta", "lista_cerrada",
+                                     "descartados", "recortado"}
     assert traza["final"]["costo"] == d["medicion"]["costo"]
 
 
 def test_ejecutar_configuracion_personalizada(cliente):
-    d = ejecutar(cliente, escenario="dificil/mano_1",
+    d = ejecutar(cliente, escenario="dificil/3_tres_cajas",
                  configuracion={"algoritmo": "astar", "heuristica": "hM", "estatica": True}).get_json()
     assert d["configuracion"]["clave"] == "astar_hM_est"
     assert d["configuracion"]["medida"] is False
@@ -122,7 +126,7 @@ def test_ejecutar_sin_solucion(cliente):
 
 
 def test_ejecutar_con_recorte(cliente):
-    d = ejecutar(cliente, escenario="dificil/mano_2", configuracion="bfs", max_pasos=100).get_json()
+    d = ejecutar(cliente, escenario="dificil/5_cuatro_cajas_en_espejo", configuracion="bfs", max_pasos=100).get_json()
     vis = d["visualizacion"]
     assert vis["recortado"] and vis["k"] > 1
     assert len(vis["pasos"]) <= 101
@@ -130,21 +134,21 @@ def test_ejecutar_con_recorte(cliente):
 
 
 def test_respuesta_es_json_con_acentos(cliente):
-    r = ejecutar(cliente, escenario="facil/mano_1", configuracion="astar_hE_esq_est")
+    r = ejecutar(cliente, escenario="facil/5_una_caja_sala_abierta", configuracion="astar_hE_esq_est")
     assert "estática" in r.get_data(as_text=True)
     json.loads(r.get_data(as_text=True))
 
 
 @pytest.mark.parametrize("cuerpo,codigo", [
     ({"escenario": "facil/no_existe", "configuracion": "bfs"}, 404),
-    ({"escenario": "facil/mano_1", "configuracion": "no_existe"}, 400),
-    ({"escenario": "facil/mano_1"}, 400),
+    ({"escenario": "facil/5_una_caja_sala_abierta", "configuracion": "no_existe"}, 400),
+    ({"escenario": "facil/5_una_caja_sala_abierta"}, 400),
     ({"configuracion": "bfs"}, 400),
     ({"texto": "#####\n#@$ #\n#####", "configuracion": "bfs"}, 400),            # caja sin destino
     ({"texto": "#" * 30 + "\n#@$.#", "configuracion": "bfs"}, 400),            # demasiado ancho
-    ({"escenario": "facil/mano_1", "configuracion": {"algoritmo": "dfs", "heuristica": "hM"}}, 400),
-    ({"escenario": "facil/mano_1", "configuracion": "bfs", "max_pasos": 0}, 400),
-    ({"escenario": "facil/mano_1", "configuracion": "bfs", "max_pasos": "mil"}, 400),
+    ({"escenario": "facil/5_una_caja_sala_abierta", "configuracion": {"algoritmo": "dfs", "heuristica": "hM"}}, 400),
+    ({"escenario": "facil/5_una_caja_sala_abierta", "configuracion": "bfs", "max_pasos": 0}, 400),
+    ({"escenario": "facil/5_una_caja_sala_abierta", "configuracion": "bfs", "max_pasos": "mil"}, 400),
 ])
 def test_errores(cliente, cuerpo, codigo):
     r = ejecutar(cliente, **cuerpo)
@@ -163,3 +167,12 @@ def test_sirve_la_pagina(cliente):
     r = cliente.get("/")
     assert r.status_code == 200
     assert "<html" in r.get_data(as_text=True)
+
+
+def test_demo_sin_solucion(cliente):
+    """El mapa de demostración avisa que no hay solución; hE lo detecta sin expandir nada."""
+    bfs = ejecutar(cliente, escenario="demo/caja_contra_la_pared", configuracion="bfs").get_json()
+    assert bfs["medicion"]["resultado"] == "sin_solucion" and bfs["medicion"]["expandidos"] > 0
+    assert bfs["visualizacion"]["traza"]["final"]["texto"] == "Sin solución"
+    he = ejecutar(cliente, escenario="demo/caja_contra_la_pared", configuracion="astar_hE_esq_est").get_json()
+    assert he["medicion"]["resultado"] == "sin_solucion" and he["medicion"]["expandidos"] == 0

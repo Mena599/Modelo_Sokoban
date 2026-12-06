@@ -2,12 +2,13 @@
 // los paneles de métricas y (de forma diferida) la escena 3D.
 //
 // Parámetros de URL (útiles para la demo y para las capturas del artículo):
-//   ?escenario=dificil/mano_1   escenario inicial
+//   ?escenario=dificil/3_tres_cajas   escenario inicial
 //   &config=astar_hE_esq_est    configuración (clave de /api/configuraciones)
 //   &auto=1                     ejecutar al abrir
 //   &fin=1                      saltar al final (ruta completa) en cuanto llegue el resultado
 //   &velocidad=60               posición del control de velocidad (0 a 100)
 //   &vista=3d                   con auto=1, abrir la escena 3D al terminar
+//   &paso=96                    con auto=1, detenerse en ese paso de la exploración (fila de la traza)
 
 import * as api from "./api.js";
 import { Tablero2D } from "./tablero2d.js";
@@ -20,7 +21,17 @@ const $ = (id) => document.getElementById(id);
 const TEXTO_PROPIO = "__texto__";
 const PERSONALIZADA = "__personalizada__";
 const FLECHAS = { arriba: "↑", abajo: "↓", izquierda: "←", derecha: "→" };
-const NIVELES = { facil: "Fácil", medio: "Medio", dificil: "Difícil" };
+const NIVELES = { facil: "Fácil", medio: "Medio", dificil: "Difícil", demo: "Demostración (sin solución)" };
+
+/** "1_destinos_cercanos" (semilla 103) -> "1 · Destinos cercanos (semilla 103)". */
+function etiquetaMapa({ nombre, origen }) {
+  const m = nombre.match(/^(\d+)_(.*)$/);
+  const texto = (m ? m[2] : nombre).replaceAll("_", " ");
+  const base = (m ? `${m[1]} · ` : "") + texto.charAt(0).toUpperCase() + texto.slice(1);
+  if (origen === "mano") return `${base} (a mano)`;
+  if (typeof origen === "number") return `${base} (semilla ${origen})`;
+  return base;
+}
 const numero = new Intl.NumberFormat("es-MX");
 
 const tablero = new Tablero2D($("tablero"));
@@ -87,6 +98,10 @@ async function iniciar() {
   await elegirEscenario();
   if (url.get("auto") === "1") {
     await ejecutarBusqueda({ alFinal: url.get("fin") === "1" });
+    if (url.get("paso")) {
+      reproductor.pausar();
+      reproductor.ir(Math.max(0, Number(url.get("paso")) - 1));
+    }
     if (url.get("vista") === "3d") $("btn-3d").click();
   }
 }
@@ -96,7 +111,7 @@ function llenarEscenarios(escenarios) {
   for (const [nivel, lista] of Object.entries(escenarios)) {
     const grupo = document.createElement("optgroup");
     grupo.label = NIVELES[nivel] ?? nivel;
-    for (const e of lista) grupo.appendChild(new Option(e.nombre.replace("_", " "), e.id));
+    for (const e of lista) grupo.appendChild(new Option(etiquetaMapa(e), e.id));
     sel.appendChild(grupo);
   }
   const otro = document.createElement("optgroup");
@@ -149,7 +164,7 @@ async function elegirEscenario() {
     limpiarResultados();
     tablero.setTablero(t);
     tablero.dibujar({ montacargas: t.montacargas, cajas: t.cajas });
-    aviso("info", `Escenario ${NIVELES[t.nivel] ?? t.nivel} · ${t.nombre.replace("_", " ")}`,
+    aviso("info", `${NIVELES[t.nivel] ?? t.nivel} · ${etiquetaMapa(t)}`,
           `${t.filas} × ${t.columnas}, ${t.n_cajas} ${t.n_cajas === 1 ? "caja" : "cajas"}, ${t.celdas_libres} celdas libres.`);
   } catch (e) {
     aviso("error", "No se pudo cargar el escenario.", e.message);
@@ -240,6 +255,9 @@ function terminarExploracion({ tiempoMs, conSaltos }) {
   animacion = { ...animacion, tiempoMs, conSaltos, terminada: true, velocidad: reproductor.velocidad };
   mostrarAnimacion($("metricas-animacion"), animacion);
   traza.mostrarFinal(true);
+  if (!vis.pasos.length) {  // sin pasos animados (p. ej., h = ∞ en el inicial): contadores desde la medición
+    $("c-descartados").textContent = numero.format(Object.values(medicion.descartados).reduce((x, y) => x + y, 0));
+  }
 
   if (medicion.resultado === "solucion") {
     aviso("exito", `Solución encontrada: ${medicion.costo} movimientos, ${medicion.empujes} empujes.`,
@@ -247,8 +265,10 @@ function terminarExploracion({ tiempoMs, conSaltos }) {
     $("btn-3d").hidden = false;
     $("tarjeta-ruta").hidden = !vis.camino.length;
   } else if (medicion.resultado === "sin_solucion") {
-    aviso("error", "No hay solución para este escenario.",
-          `Se revisaron los ${numero.format(medicion.expandidos)} estados alcanzables sin llegar a la meta.`);
+    const detalle = medicion.expandidos === 0
+      ? "La heurística vale ∞ desde el estado inicial: detecta que no hay solución sin revisar ningún estado."
+      : `Se revisaron ${numero.format(medicion.expandidos)} estados sin llegar a la meta.`;
+    aviso("error", "No hay solución para este escenario.", detalle);
   } else {
     aviso("advertencia", `${textoResultado(medicion.resultado)}: la búsqueda se detuvo sin encontrar solución.`,
           `${numero.format(medicion.expandidos)} estados revisados.`);

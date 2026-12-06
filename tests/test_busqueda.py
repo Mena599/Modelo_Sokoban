@@ -236,3 +236,44 @@ def test_h_infinita_descarta():
     r = buscar(esc.mapa, esc.inicial, heuristica=lambda s: float("inf"))
     assert r.resultado == SIN_SOLUCION
     assert r.descartados["h_inf"] == 1
+
+
+# --- Ramificación ("qué tan rápido se ramifica la búsqueda") ----------------------
+
+from backend.nucleo.busqueda import ramificacion_efectiva  # noqa: E402
+
+
+@pytest.mark.parametrize("n, d, esperado", [
+    (2, 2, 1.0),       # N = d: cada nodo generado está en la solución
+    (14, 3, 2.0),      # 1 + 2 + 4 + 8 = 15 = N + 1
+    (52, 5, 1.92),     # ejemplo de Russell y Norvig
+    (7, 1, 7.0),       # profundidad 1: b* = N
+])
+def test_ramificacion_efectiva_valores_conocidos(n, d, esperado):
+    assert ramificacion_efectiva(n, d) == pytest.approx(esperado, abs=0.005)
+
+
+def test_ramificacion_efectiva_cumple_la_ecuacion():
+    for n, d in [(15_301, 34), (744, 16), (40, 4)]:
+        b = ramificacion_efectiva(n, d)
+        assert sum(b ** i for i in range(d + 1)) == pytest.approx(n + 1, rel=1e-6)
+
+
+def test_ramificacion_sin_datos():
+    assert ramificacion_efectiva(0, 5) is None and ramificacion_efectiva(10, 0) is None
+    sin = bfs(cargar_texto(SIN_SALIDA).mapa, cargar_texto(SIN_SALIDA).inicial)
+    assert sin.ramificacion_efectiva is None
+    assert sin.ramificacion_promedio == pytest.approx(sin.generados / sin.expandidos)
+    meta = cargar_texto("#####\n#@* #\n#####")
+    r = bfs(meta.mapa, meta.inicial)
+    assert r.ramificacion_efectiva is None and r.ramificacion_promedio is None
+
+
+@pytest.mark.parametrize("ruta", TODOS, ids=IDS)
+def test_la_propuesta_se_ramifica_menos_que_bfs(ruta):
+    from backend.nucleo.ejecucion import CONFIGURACIONES, corrida_medicion
+    esc = cargar_archivo(ruta)
+    base = corrida_medicion(CONFIGURACIONES["bfs"], esc.mapa, esc.inicial)
+    prop = corrida_medicion(CONFIGURACIONES["astar_hE_esq_est"], esc.mapa, esc.inicial)
+    assert base.costo == prop.costo
+    assert 0 < prop.ramificacion_efectiva <= base.ramificacion_efectiva

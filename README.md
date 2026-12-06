@@ -49,7 +49,25 @@ Debajo del tablero, la **traza de la búsqueda** muestra por paso el nodo actual
 
 Las métricas de búsqueda (corrida de medición, en Python) y las de animación (en el navegador) se muestran en paneles separados.
 
-Parámetros de URL útiles para capturas: `?escenario=dificil/mano_1&config=astar_hE_esq_est&auto=1` ejecuta al abrir; `&fin=1` salta al final; `&vista=3d` abre la escena 3D; `&velocidad=0..100` fija la velocidad.
+Parámetros de URL útiles para capturas: `?escenario=dificil/3_tres_cajas&config=astar_hE_esq_est&auto=1` ejecuta al abrir; `&fin=1` salta al final; `&vista=3d` abre la escena 3D; `&velocidad=0..100` fija la velocidad; `&paso=N` se detiene en ese paso de la exploración.
+
+Los mapas se llaman por número (1 = el más fácil de su nivel) y una descripción, por ejemplo `dificil/3_tres_cajas`. El grupo **Demostración** trae un mapa sin solución (`demo/caja_contra_la_pared`) para mostrar ese aviso en vivo.
+
+## Corrida piloto
+
+```bash
+python -m backend.experimentos.piloto
+```
+
+Corre las configuraciones de los experimentos en los 15 mapas, comprueba que no se alcanzan los límites (30 s y 300 000 estados) y escribe `documents/resultados/piloto.csv`. Tarda unos 12 s.
+
+## Experimentos
+
+```bash
+python -m backend.experimentos.correr
+```
+
+Corre 16 configuraciones en los 15 mapas (calentamiento + 5 repeticiones, unos 5 s) y escribe en `documents/resultados/`: `corridas.csv` (datos crudos), `tabla_principal.csv`, `reduccion_vs_bfs.csv`, `efecto_podas.csv`, `grafica_expandidos.svg`, `grafica_tiempo.svg` y `resumen.md` (las tablas en Markdown). Para regenerar solo las tablas: `python -m backend.experimentos.exportar`.
 
 ## API
 
@@ -63,7 +81,7 @@ Parámetros de URL útiles para capturas: `?escenario=dificil/mano_1&config=asta
 Ejemplo de cuerpo para `POST /api/ejecutar`:
 
 ```json
-{"escenario": "dificil/mano_1", "configuracion": "astar_hE_esq_est"}
+{"escenario": "dificil/3_tres_cajas", "configuracion": "astar_hE_esq_est"}
 ```
 
 En lugar de `escenario` se puede mandar `"texto"` con un mapa en el formato de abajo, y en lugar de una clave, `"configuracion": {"algoritmo": "astar", "heuristica": "hM", "esquina": false, "estatica": true}`.

@@ -83,11 +83,57 @@ def cargar_archivo(ruta: str | Path) -> Escenario:
 
 DATOS = Path(__file__).parent / "datos"
 NIVELES = ("facil", "medio", "dificil")
+DEMO = "demo"  # mapas para la presentación; no entran en los experimentos
+
+# Catálogo de los 15 mapas de los experimentos: nombre de archivo -> origen.
+# El número es el orden de dificultad dentro del nivel (nodos expandidos por BFS,
+# de menos a más). Origen: "mano" o la semilla del generador (generador.py).
+CATALOGO: dict[str, dict[str, str | int]] = {
+    "facil": {
+        "1_destinos_cercanos": 103,
+        "2_dos_cajas_y_pilar": "mano",
+        "3_destinos_apilados": 101,
+        "4_dos_filas": 102,
+        "5_una_caja_sala_abierta": "mano",
+    },
+    "medio": {
+        "1_tres_cajas_juntas": 201,
+        "2_vuelta_al_bloque": "mano",
+        "3_destinos_en_esquinas": 203,
+        "4_una_ya_en_destino": 202,
+        "5_tres_destinos_separados": "mano",
+    },
+    "dificil": {
+        "1_dos_ya_en_destino": 302,
+        "2_inicio_sobre_destino": 303,
+        "3_tres_cajas": "mano",
+        "4_fila_de_destinos": 301,
+        "5_cuatro_cajas_en_espejo": "mano",
+    },
+}
+
+
+def nombre_generado(nivel: str, semilla: int) -> str:
+    """Nombre del archivo que guarda el mapa generado con esa semilla."""
+    for nombre, origen in CATALOGO[nivel].items():
+        if origen == semilla:
+            return nombre
+    raise KeyError(f"La semilla {semilla} no está en el catálogo de {nivel}.")
+
+
+def origen(nivel: str, nombre: str) -> str | int | None:
+    """'mano', la semilla, o None (mapas de demostración)."""
+    return CATALOGO.get(nivel, {}).get(nombre)
 
 
 def listar_escenarios(directorio: Path = DATOS) -> dict[str, list[Path]]:
-    """Archivos .txt de cada nivel, ordenados por nombre."""
+    """Archivos .txt de cada nivel de los experimentos, ordenados por nombre (= dificultad)."""
     return {nivel: sorted((directorio / nivel).glob("*.txt")) for nivel in NIVELES}
+
+
+def listar_demos(directorio: Path = DATOS) -> list[Path]:
+    """Mapas de demostración (por ejemplo, uno sin solución). No entran en los experimentos."""
+    return sorted((directorio / DEMO).glob("*.txt"))
 
 
 def a_texto(mapa: Mapa, estado: Estado) -> str:

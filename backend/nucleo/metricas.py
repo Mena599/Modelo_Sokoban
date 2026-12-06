@@ -52,6 +52,8 @@ def resultado_a_dict(r: Resultado) -> dict:
         "generados": r.generados,
         "memoria_max": r.memoria_max,
         "penetrancia": r.penetrancia,
+        "ramificacion_efectiva": r.ramificacion_efectiva,
+        "ramificacion_promedio": r.ramificacion_promedio,
         "descartados": dict(r.descartados),
         "tiempo_busqueda_ms": r.tiempo_total_ms,
         "tiempo_preparacion_ms": r.tiempo_preparacion_ms,

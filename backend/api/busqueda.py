@@ -8,7 +8,7 @@ El tiempo de animación lo mide el navegador y nunca se suma al de búsqueda.
 
 Cuerpo JSON:
     {
-      "escenario": "facil/mano_1"            # o bien "texto": "#####\\n#@$.#\\n#####"
+      "escenario": "facil/1_destinos_cercanos"  # o bien "texto": "#####\\n#@$.#\\n#####"
       "configuracion": "astar_hE_esq_est"    # o {"algoritmo", "heuristica", "esquina", "estatica"}
       "max_pasos": 2000                      # opcional
     }

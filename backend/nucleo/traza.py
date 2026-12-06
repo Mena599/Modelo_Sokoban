@@ -11,6 +11,9 @@ visualización y no toca la corrida de medición ni sus métricas.
   Se muestran los primeros MAX_ABIERTA en el orden en que saldrían: por (f, h,
   llegada) en A*, por llegada en BFS (cola) y al revés en DFS (pila).
 - Lista cerrada: los nodos expandidos en los pasos anteriores (total y los últimos).
+- Descartados: los sucesores que el paso eliminó y la regla (esquina, estática
+  o h = ∞, en ese orden fijo), más el acumulado. Si el estado inicial se descarta
+  (h = ∞), no hay filas y final["inicial_descartado"] dice la regla.
 - La última parte (final) trae el camino como flechas y el costo total.
 - Si el registro se recorta, las filas son las mismas que los pasos animados
   (uno de cada k), pero la lista abierta y la cerrada siguen siendo exactas.
@@ -22,12 +25,13 @@ import heapq
 import math
 from itertools import islice
 
-from .busqueda import EXPANDIR, FRONTERA
+from .busqueda import DESCARTAR, EXPANDIR, FRONTERA
 from .codificacion import decodificar
 from .modelo import Mapa
 
 MAX_ABIERTA = 10   # nodos de la lista abierta que se muestran por fila
 MAX_CERRADA = 5    # últimos nodos de la lista cerrada que se muestran por fila
+MAX_DESCARTADOS = 5  # descartados que se muestran por fila
 
 FLECHAS = {"arriba": "↑", "abajo": "↓", "izquierda": "←", "derecha": "→"}
 FLECHAS_EMPUJE = {"arriba": "⇑", "abajo": "⇓", "izquierda": "⇐", "derecha": "⇒"}
@@ -102,6 +106,8 @@ def construir_traza(registro: list, mapa: Mapa, algoritmo: str, camino: list[dic
     abierta: dict[int, tuple[int, float | None, int]] = {}  # código -> (g, h, llegada)
     cerrados: list[int] = []
     llegada = 0
+    descartados_acum = 0
+    inicial_descartado = None
     filas: list[dict] = []
     pendiente: dict | None = None  # fila esperando la lista abierta tras sus sucesores
     i = -1
@@ -112,6 +118,13 @@ def construir_traza(registro: list, mapa: Mapa, algoritmo: str, camino: list[dic
             "total": len(abierta),
             "nodos": [_nodo(mapa, c, g, h) for c, (g, h, _) in primeros],
             "mas": max(0, len(abierta) - len(primeros)),
+        }
+        d = fila.pop("_descartados")
+        fila["descartados"] = {
+            "total_paso": len(d),
+            "nodos": [{"nodo": formato_nodo(mapa, c), "regla": r} for c, r in d[:MAX_DESCARTADOS]],
+            "mas": max(0, len(d) - MAX_DESCARTADOS),
+            "acumulado": descartados_acum,
         }
         filas.append(fila)
 
@@ -136,15 +149,24 @@ def construir_traza(registro: list, mapa: Mapa, algoritmo: str, camino: list[dic
                         "ultimos": [formato_nodo(mapa, c) for c in cerrados[-MAX_CERRADA:]],
                     },
                     "recortado": k > 1,
+                    "_descartados": [],
                 }
             cerrados.append(codigo)
-        # DESCARTAR no cambia ninguna de las dos listas.
+        elif tipo == DESCARTAR:
+            # No cambia ninguna de las dos listas; se anota en el paso que lo descartó.
+            descartados_acum += 1
+            if i < 0:
+                inicial_descartado = extra
+            elif pendiente is not None:
+                pendiente["_descartados"].append((codigo, extra))
     if pendiente is not None:
         completar(pendiente)
 
+    final = construir_final(camino, resultado)
+    final["inicial_descartado"] = inicial_descartado
     return {
         "filas": filas,
-        "final": construir_final(camino, resultado),
+        "final": final,
         "k": k,
         "recortado": k > 1,
         "total_pasos": total,

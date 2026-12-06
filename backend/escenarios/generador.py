@@ -14,6 +14,8 @@ Se descarta el intento, y se prueba otro con el mismo generador aleatorio, si:
 - la solución óptima de BFS tiene menos empujes que el mínimo del nivel.
 
 Uso: python -m backend.escenarios.generador   (reescribe los 9 mapas generados)
+
+El nombre de archivo de cada semilla está en cargador.CATALOGO.
 """
 
 from __future__ import annotations
@@ -25,7 +27,7 @@ from typing import NamedTuple
 from backend.nucleo.busqueda import SOLUCION, bfs
 from backend.nucleo.modelo import DIRECCIONES, Celda
 
-from .cargador import DATOS, Escenario, a_texto, cargar_texto
+from .cargador import DATOS, Escenario, a_texto, cargar_texto, nombre_generado
 
 
 class Nivel(NamedTuple):
@@ -62,7 +64,7 @@ def generar(nivel: Nivel, semilla: int) -> Generado:
         texto = _intento(nivel, rng)
         if texto is None:
             continue
-        esc = cargar_texto(texto, f"generado_{semilla}")
+        esc = cargar_texto(texto, nombre_generado(nivel.nombre, semilla))
         r = bfs(esc.mapa, esc.inicial, limite_tiempo_s=None, limite_estados=None)
         assert r.resultado == SOLUCION, "un escenario generado por tirones siempre tiene solución"
         if r.empujes >= nivel.min_empujes:
@@ -153,7 +155,7 @@ def escribir_todos() -> None:
     for nivel in NIVELES.values():
         for semilla in nivel.semillas:
             g = generar(nivel, semilla)
-            ruta = DATOS / nivel.nombre / f"generado_{semilla}.txt"
+            ruta = DATOS / nivel.nombre / f"{nombre_generado(nivel.nombre, semilla)}.txt"
             ruta.write_text(g.texto, encoding="utf-8", newline="\n")
             print(f"{ruta.relative_to(DATOS)}: {g.escenario.mapa.n} cajas, "
                   f"{g.movimientos} movimientos, {g.empujes} empujes, {g.intentos} intentos")

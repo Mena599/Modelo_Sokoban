@@ -102,6 +102,43 @@ class Resultado:
             return None
         return len(self.camino) / self.generados
 
+    @property
+    def ramificacion_promedio(self) -> float | None:
+        """Sucesores generados por nodo expandido (N / expandidos). None si no se expandió nada."""
+        if self.expandidos == 0:
+            return None
+        return self.generados / self.expandidos
+
+    @property
+    def ramificacion_efectiva(self) -> float | None:
+        """b*: factor de ramificación de un árbol uniforme de profundidad d = costo con N = generados nodos."""
+        if self.camino is None:
+            return None
+        return ramificacion_efectiva(self.generados, len(self.camino))
+
+
+def ramificacion_efectiva(n: int, d: int, tolerancia: float = 1e-9) -> float | None:
+    """Resuelve N + 1 = 1 + b + b² + … + b^d para b (Russell y Norvig), por bisección.
+
+    Vale 1 cuando N = d (cada nodo generado está en la solución); cuanto más
+    cerca de 1, más dirigida es la búsqueda. None si d = 0 o N = 0.
+    """
+    if d <= 0 or n <= 0:
+        return None
+
+    def suma(b: float) -> float:
+        return float(d + 1) if b == 1 else (b ** (d + 1) - 1) / (b - 1)
+
+    objetivo = n + 1
+    bajo, alto = 0.0, max(1.0, float(n))  # suma(0) = 1 < N + 1 y suma(N) ≥ N + 1
+    while alto - bajo > tolerancia:
+        medio = (bajo + alto) / 2
+        if suma(medio) < objetivo:
+            bajo = medio
+        else:
+            alto = medio
+    return (bajo + alto) / 2
+
 
 def buscar(
     mapa: Mapa,

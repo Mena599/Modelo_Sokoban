@@ -1,4 +1,4 @@
-// Tabla de traza, como la de clase: Paso | Nodo actual | Lista abierta | Lista cerrada | Ruta final y costo.
+// Tabla de traza, como la de clase: Paso | Nodo actual | Lista abierta | Lista cerrada | Descartados | Ruta final y costo.
 // Solo dibuja lo que manda el backend (visualizacion.traza, ver backend/nucleo/traza.py).
 // Cada fila corresponde al paso del reproductor con el mismo índice.
 
@@ -24,6 +24,17 @@ function nodoHTML(n) {
     + `<span class="ghf">g=${valor(n.g)}${h} <b>f=${valor(n.f)}</b></span>`;
 }
 
+const REGLAS = { esquina: "esquina", estatica: "estática", h_inf: "h = ∞" };
+
+function descartadosHTML(d) {
+  const acum = `<div class="acumulado">acumulados: ${numero.format(d.acumulado)}</div>`;
+  if (!d.total_paso) return `<span class="vacia">—</span>${acum}`;
+  const nodos = d.nodos.map((n) => `<li><span class="nodo">${partes(n.nodo)}</span> `
+    + `<span class="regla regla-${escapar(n.regla)}">${REGLAS[n.regla] ?? escapar(n.regla)}</span></li>`).join("");
+  const mas = d.mas ? `<li class="mas">y ${numero.format(d.mas)} más</li>` : "";
+  return `<div class="total">${numero.format(d.total_paso)} en este paso</div><ul>${nodos}${mas}</ul>${acum}`;
+}
+
 function filaHTML(f, i) {
   const ab = f.lista_abierta;
   const abiertos = ab.nodos.map((n) => `<li>${nodoHTML(n)}</li>`).join("");
@@ -37,7 +48,15 @@ function filaHTML(f, i) {
     + (ab.total ? `<ol>${abiertos}${mas}</ol>` : "") + `</td>`
     + `<td><div class="total">${numero.format(ce.total)} ${ce.total === 1 ? "nodo" : "nodos"}</div>`
     + (ce.total ? `<ul>${ultimos}${ce.total > ce.ultimos.length ? '<li class="mas">…</li>' : ""}</ul>` : "")
-    + `</td><td class="vacia">—</td></tr>`;
+    + `</td><td class="descartes">${descartadosHTML(f.descartados)}</td><td class="vacia">—</td></tr>`;
+}
+
+function notaFinal(fin) {
+  if (fin.inicial_descartado) {
+    return `El estado inicial se descartó (${REGLAS[fin.inicial_descartado] ?? escapar(fin.inicial_descartado)}): `
+      + "la heurística detecta que no hay solución sin expandir ningún nodo.";
+  }
+  return fin.costo === null ? "La búsqueda terminó sin llegar a la meta." : "Meta alcanzada: todas las cajas en su destino.";
 }
 
 function finalHTML(fin, i) {
@@ -46,8 +65,8 @@ function finalHTML(fin, i) {
     : `<span class="sin-solucion">${escapar(fin.texto)}</span>`;
   const costo = fin.costo === null ? "" : `<div class="costo">Costo = ${numero.format(fin.costo)} · ${numero.format(fin.empujes)} empujes</div>`;
   return `<tr class="final" data-i="${i}"><td class="paso">Fin</td>`
-    + `<td class="nota-final">${fin.costo === null ? "La búsqueda terminó sin llegar a la meta." : "Meta alcanzada: todas las cajas en su destino."}</td>`
-    + `<td colspan="3" class="ruta-final">${costo}<div class="flechas">${flechas}</div></td></tr>`;
+    + `<td class="nota-final">${notaFinal(fin)}</td>`
+    + `<td colspan="4" class="ruta-final">${costo}<div class="flechas">${flechas}</div></td></tr>`;
 }
 
 export class TablaTraza {
@@ -66,7 +85,7 @@ export class TablaTraza {
   }
 
   limpiar() {
-    this.cuerpo.innerHTML = '<tr><td colspan="5" class="vacio">Ejecuta una búsqueda para ver la traza.</td></tr>';
+    this.cuerpo.innerHTML = '<tr><td colspan="6" class="vacio">Ejecuta una búsqueda para ver la traza.</td></tr>';
     this.filas = [];
     this.final = null;
     this.actual = -1;
@@ -76,13 +95,14 @@ export class TablaTraza {
   /** traza: visualizacion.traza del backend. */
   setTraza(traza) {
     const html = traza.filas.map(filaHTML).join("") + finalHTML(traza.final, traza.filas.length);
-    this.cuerpo.innerHTML = html || '<tr><td colspan="5" class="vacio">No se expandió ningún nodo.</td></tr>';
+    this.cuerpo.innerHTML = html || '<tr><td colspan="6" class="vacio">No se expandió ningún nodo.</td></tr>';
     this.filas = Array.from(this.cuerpo.querySelectorAll("tr[data-i]"));
     this.final = this.cuerpo.querySelector("tr.final");
     this.mostrarFinal(false);
     this.actual = -1;
     const base = `Lista abierta: los ${traza.max_abierta} primeros en salir, sin entradas obsoletas. `
-      + `Lista cerrada: total y los ${traza.max_cerrada} más recientes.`;
+      + `Lista cerrada: total y los ${traza.max_cerrada} más recientes. `
+      + "Descartados: sucesores que ese paso eliminó y la regla (esquina → estática → h = ∞).";
     this.nota.textContent = traza.recortado
       ? `${base} Registro recortado: se muestra uno de cada ${traza.k} pasos (${numero.format(traza.filas.length)} de ${numero.format(traza.total_pasos)}); las listas siguen siendo exactas.`
       : base;
@@ -103,7 +123,9 @@ export class TablaTraza {
     tr.classList.add("resaltada");
     const c = this.contenedor;
     const cabecera = c.querySelector("thead")?.offsetHeight ?? 0;
-    if (tr.offsetTop < c.scrollTop + cabecera) c.scrollTop = tr.offsetTop - cabecera;
-    else if (tr.offsetTop + tr.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTop = tr.offsetTop + tr.offsetHeight - c.clientHeight;
+    // Si no se ve completa, se alinea por arriba: así siempre se ven el paso y el nodo actual.
+    const fuera = tr.offsetTop < c.scrollTop + cabecera
+      || tr.offsetTop + tr.offsetHeight > c.scrollTop + c.clientHeight;
+    if (fuera) c.scrollTop = tr.offsetTop - cabecera;
   }
 }

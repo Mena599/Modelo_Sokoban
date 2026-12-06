@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="titulo">
+<title id="titulo">Tiempo de búsqueda promedio por nivel y configuración (escala logarítmica)</title>
+<rect width="680" height="400" fill="#ffffff"/>
+<line x1="64" x2="664" y1="356.0" y2="356.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="360.0" text-anchor="end" font-size="11" fill="#666666">0.01</text>
+<line x1="64" x2="664" y1="285.0" y2="285.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="289.0" text-anchor="end" font-size="11" fill="#666666">0.1</text>
+<line x1="64" x2="664" y1="214.0" y2="214.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="218.0" text-anchor="end" font-size="11" fill="#666666">1</text>
+<line x1="64" x2="664" y1="143.0" y2="143.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="147.0" text-anchor="end" font-size="11" fill="#666666">10</text>
+<line x1="64" x2="664" y1="72.0" y2="72.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="76.0" text-anchor="end" font-size="11" fill="#666666">100</text>
+<text transform="translate(16 214.0) rotate(-90)" text-anchor="middle" font-size="12" fill="#666666">Tiempo de búsqueda en ms (escala log)</text>
+<rect x="64" y="18" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="81" y="28.5" font-size="12" fill="#191919">BFS</text>
+<rect x="119.9" y="18" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="136.9" y="28.5" font-size="12" fill="#191919">A* + hN</text>
+<rect x="201.0" y="18" width="12" height="12" rx="2" fill="#00b894"/>
+<text x="218.0" y="28.5" font-size="12" fill="#191919">A* + hM + esquinas</text>
+<rect x="351.4" y="18" width="12" height="12" rx="2" fill="#f2a600"/>
+<text x="368.4" y="28.5" font-size="12" fill="#191919">A* + hE + esquinas + estática</text>
+<path d="M92.0,356 V307.3 Q92.0,303.3 96.0,303.3 H122.5 Q126.5,303.3 126.5,307.3 V356 Z" fill="#257de0"><title>Fácil · BFS: 0.06 ms (promedio)</title></path>
+<circle cx="109.2" cy="323.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="325.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="299.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="298.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="287.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="109.2" y="278.1" text-anchor="middle" font-size="10" fill="#191919">0.06</text>
+<path d="M128.5,356 V311.2 Q128.5,307.2 132.5,307.2 H159.0 Q163.0,307.2 163.0,311.2 V356 Z" fill="#f47230"><title>Fácil · A* + hN: 0.05 ms (promedio)</title></path>
+<circle cx="145.8" cy="322.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="315.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="304.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="303.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="296.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="145.8" y="287.3" text-anchor="middle" font-size="10" fill="#191919">0.05</text>
+<path d="M165.0,356 V307.6 Q165.0,303.6 169.0,303.6 H195.5 Q199.5,303.6 199.5,307.6 V356 Z" fill="#00b894"><title>Fácil · A* + hM + esquinas: 0.05 ms (promedio)</title></path>
+<circle cx="182.2" cy="313.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="311.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="301.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="301.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="294.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="182.2" y="285.6" text-anchor="middle" font-size="10" fill="#191919">0.05</text>
+<path d="M201.5,356 V305.1 Q201.5,301.1 205.5,301.1 H232.0 Q236.0,301.1 236.0,305.1 V356 Z" fill="#f2a600"><title>Fácil · A* + hE + esquinas + estática: 0.06 ms (promedio)</title></path>
+<circle cx="218.8" cy="312.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="306.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="298.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="298.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="292.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="218.8" y="283.8" text-anchor="middle" font-size="10" fill="#191919">0.06</text>
+<text x="164.0" y="376" text-anchor="middle" font-size="12" font-weight="bold" fill="#191919">Fácil</text>
+<path d="M292.0,356 V208.1 Q292.0,204.1 296.0,204.1 H322.5 Q326.5,204.1 326.5,208.1 V356 Z" fill="#257de0"><title>Medio · BFS: 1.38 ms (promedio)</title></path>
+<circle cx="309.2" cy="215.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="211.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="208.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="199.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="192.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="309.2" y="183.0" text-anchor="middle" font-size="10" fill="#191919">1.38</text>
+<path d="M328.5,356 V217.8 Q328.5,213.8 332.5,213.8 H359.0 Q363.0,213.8 363.0,217.8 V356 Z" fill="#f47230"><title>Medio · A* + hN: 1.01 ms (promedio)</title></path>
+<circle cx="345.8" cy="239.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="206.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="211.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="209.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="211.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="345.8" y="197.7" text-anchor="middle" font-size="10" fill="#191919">1.01</text>
+<path d="M365.0,356 V232.3 Q365.0,228.3 369.0,228.3 H395.5 Q399.5,228.3 399.5,232.3 V356 Z" fill="#00b894"><title>Medio · A* + hM + esquinas: 0.63 ms (promedio)</title></path>
+<circle cx="382.2" cy="236.4" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="222.4" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="229.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="221.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="234.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="382.2" y="212.7" text-anchor="middle" font-size="10" fill="#191919">0.63</text>
+<path d="M401.5,356 V237.8 Q401.5,233.8 405.5,233.8 H432.0 Q436.0,233.8 436.0,237.8 V356 Z" fill="#f2a600"><title>Medio · A* + hE + esquinas + estática: 0.53 ms (promedio)</title></path>
+<circle cx="418.8" cy="239.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="234.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="230.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="232.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="233.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="418.8" y="221.1" text-anchor="middle" font-size="10" fill="#191919">0.53</text>
+<text x="364.0" y="376" text-anchor="middle" font-size="12" font-weight="bold" fill="#191919">Medio</text>
+<path d="M492.0,356 V136.5 Q492.0,132.5 496.0,132.5 H522.5 Q526.5,132.5 526.5,136.5 V356 Z" fill="#257de0"><title>Difícil · BFS: 14.1 ms (promedio)</title></path>
+<circle cx="509.2" cy="238.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="155.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="137.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="121.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="107.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="509.2" y="98.9" text-anchor="middle" font-size="10" fill="#191919">14.1</text>
+<path d="M528.5,356 V154.3 Q528.5,150.3 532.5,150.3 H559.0 Q563.0,150.3 563.0,154.3 V356 Z" fill="#f47230"><title>Difícil · A* + hN: 7.89 ms (promedio)</title></path>
+<circle cx="545.8" cy="257.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="167.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="177.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="122.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="138.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="545.8" y="113.1" text-anchor="middle" font-size="10" fill="#191919">7.89</text>
+<path d="M565.0,356 V168.1 Q565.0,164.1 569.0,164.1 H595.5 Q599.5,164.1 599.5,168.1 V356 Z" fill="#00b894"><title>Difícil · A* + hM + esquinas: 5.04 ms (promedio)</title></path>
+<circle cx="582.2" cy="243.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="177.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="186.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="145.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="143.4" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="582.2" y="134.4" text-anchor="middle" font-size="10" fill="#191919">5.04</text>
+<path d="M601.5,356 V180.2 Q601.5,176.2 605.5,176.2 H632.0 Q636.0,176.2 636.0,180.2 V356 Z" fill="#f2a600"><title>Difícil · A* + hE + esquinas + estática: 3.41 ms (promedio)</title></path>
+<circle cx="618.8" cy="237.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="184.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="203.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="180.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="144.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="618.8" y="135.1" text-anchor="middle" font-size="10" fill="#191919">3.41</text>
+<text x="564.0" y="376" text-anchor="middle" font-size="12" font-weight="bold" fill="#191919">Difícil</text>
+<line x1="64" x2="664" y1="356" y2="356" stroke="#666666" stroke-width="1"/>
+<text x="664" y="392" text-anchor="end" font-size="10" fill="#666666">Barra: promedio de 5 escenarios · punto: cada escenario</text>
+</svg>

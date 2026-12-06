@@ -6,7 +6,7 @@ cajas: caminar no cambia su valor.
 
 Por eso todas guardan su valor por configuración de cajas (memo). La mayoría de
 los estados generados son pasos de caminar que repiten las cajas del padre: en
-dificil/generado_301 hay 8 913 generados y solo 422 configuraciones distintas.
+dificil/4_fila_de_destinos hay 8 913 generados y solo 422 configuraciones distintas.
 El memo no cambia ningún valor ni los nodos expandidos, solo el tiempo, y se
 aplica igual a todas para que la comparación sea justa. Su tamaño no cuenta en
 la métrica de memoria (frontera + expandidos). Cada crear_* da un memo nuevo,

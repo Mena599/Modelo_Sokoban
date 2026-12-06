@@ -21,7 +21,7 @@ from backend.nucleo.modelo import es_meta
 from backend.nucleo.poda import ESQUINA, ESTATICA
 from tests.espacio_completo import IDS, TODOS, espacio
 
-DIFICIL = TODOS[-1]  # dificil/mano_2, el de más expansiones
+DIFICIL = TODOS[-1]  # dificil/5_cuatro_cajas_en_espejo, el de más expansiones
 CLAVES = list(CONFIGURACIONES)
 
 
@@ -92,7 +92,8 @@ def test_resultado_a_dict_es_json():
     d = resultado_a_dict(corrida_medicion(CONFIGURACIONES["astar_hE_esq_est"], esc.mapa, esc.inicial))
     json.dumps(d)
     assert set(d) == {"resultado", "costo", "empujes", "expandidos", "generados", "memoria_max",
-                      "penetrancia", "descartados", "tiempo_busqueda_ms", "tiempo_preparacion_ms"}
+                      "penetrancia", "ramificacion_efectiva", "ramificacion_promedio",
+                      "descartados", "tiempo_busqueda_ms", "tiempo_preparacion_ms"}
     assert set(d["descartados"]) == {"esquina", "estatica", "h_inf"}
 
 
@@ -154,7 +155,7 @@ def test_visualizacion_avisa_recorte():
     esc = cargar_archivo(DIFICIL)
     vis = corrida_visualizacion(CONFIGURACIONES["bfs"], esc.mapa, esc.inicial, max_pasos=50)
     assert vis.recortado and vis.k > 1
-    # Con el máximo por omisión (2 000), BFS en dificil/mano_2 (9 402 expansiones) se recorta...
+    # Con el máximo por omisión (2 000), BFS en dificil/5_cuatro_cajas_en_espejo (9 402 expansiones) se recorta...
     vis = corrida_visualizacion(CONFIGURACIONES["bfs"], esc.mapa, esc.inicial)
     assert vis.recortado and vis.k == 5
     # ...y un mapa medio no.

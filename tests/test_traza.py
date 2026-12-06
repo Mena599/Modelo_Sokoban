@@ -15,8 +15,8 @@ from backend.nucleo.metricas import resultado_a_dict
 from backend.nucleo.modelo import sucesores
 from backend.nucleo.traza import construir_traza, formato_nodo, indices_elegidos
 
-MEDIO = DATOS / "medio" / "mano_1.txt"
-DIFICIL = DATOS / "dificil" / "mano_2.txt"
+MEDIO = DATOS / "medio" / "2_vuelta_al_bloque.txt"
+DIFICIL = DATOS / "dificil" / "5_cuatro_cajas_en_espejo.txt"
 TODAS = {**CONFIGURACIONES, **REFERENCIA}
 CLAVES = list(TODAS)
 
@@ -153,3 +153,32 @@ def test_la_traza_no_cambia_la_medicion(medio, clave):
     despues = sin_tiempo(corrida_medicion(config, medio.mapa, medio.inicial))
     assert antes == despues
     assert vis.total_pasos == antes["expandidos"]
+
+
+@pytest.mark.parametrize("clave", list(CONFIGURACIONES))
+def test_descartados_por_paso_cuadran_con_la_medicion(medio, clave):
+    """Sin recorte, los descartados de cada fila suman los de la medición, regla por regla."""
+    from collections import Counter
+    med = corrida_medicion(CONFIGURACIONES[clave], medio.mapa, medio.inicial)
+    filas = _vis(clave, medio).traza["filas"]
+    assert sum(f["descartados"]["total_paso"] for f in filas) == sum(med.descartados.values())
+    acumulado = 0
+    por_regla = Counter()
+    for f in filas:
+        d = f["descartados"]
+        acumulado += d["total_paso"]
+        assert d["acumulado"] == acumulado
+        assert d["mas"] == d["total_paso"] - len(d["nodos"])
+        por_regla.update(n["regla"] for n in d["nodos"])
+    for regla, n in por_regla.items():
+        assert n <= med.descartados[regla]
+
+
+def test_estado_inicial_descartado():
+    """En el mapa de demostración, hE vale ∞ desde el inicio: no hay filas y el final lo dice."""
+    from backend.escenarios.cargador import listar_demos
+    esc = cargar_archivo(listar_demos()[0])
+    traza = _vis("astar_hE_esq_est", esc).traza
+    assert traza["filas"] == []
+    assert traza["final"]["inicial_descartado"] == "h_inf"
+    assert _vis("bfs", esc).traza["final"]["inicial_descartado"] is None

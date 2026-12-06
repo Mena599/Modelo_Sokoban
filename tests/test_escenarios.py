@@ -3,7 +3,10 @@
 import pytest
 
 from backend.escenarios.cargador import (
+    CATALOGO,
     DATOS,
+    listar_demos,
+    nombre_generado,
     a_texto,
     cargar_archivo,
     cargar_texto,
@@ -26,7 +29,10 @@ def test_hay_15_escenarios():
     for nivel, rutas in por_nivel.items():
         nombres = [r.stem for r in rutas]
         semillas = NIVELES[nivel].semillas
-        assert nombres == sorted(["mano_1", "mano_2"] + [f"generado_{s}" for s in semillas]), nivel
+        assert nombres == sorted(CATALOGO[nivel]), nivel
+        origenes = list(CATALOGO[nivel].values())
+        assert sorted(o for o in origenes if o != "mano") == sorted(semillas), nivel
+        assert origenes.count("mano") == 2, nivel
     assert sum(len(r) for r in por_nivel.values()) == 15
 
 
@@ -52,7 +58,7 @@ def test_generador_es_reproducible(nivel):
     """Con la misma semilla se obtiene exactamente el archivo guardado."""
     for semilla in NIVELES[nivel].semillas:
         g = generar(NIVELES[nivel], semilla)
-        guardado = (DATOS / nivel / f"generado_{semilla}.txt").read_text(encoding="utf-8")
+        guardado = (DATOS / nivel / f"{nombre_generado(nivel, semilla)}.txt").read_text(encoding="utf-8")
         assert g.texto == guardado
         assert generar(NIVELES[nivel], semilla).texto == g.texto
 
@@ -68,3 +74,21 @@ def test_a_texto_es_inverso_de_cargar(nivel, ruta):
     texto = ruta.read_text(encoding="utf-8")
     esc = cargar_texto(texto)
     assert a_texto(esc.mapa, esc.inicial) == texto
+
+
+def test_nombres_ordenados_por_dificultad():
+    """El número del nombre sigue los nodos que expande BFS (1 = el más fácil del nivel)."""
+    for nivel, rutas in listar_escenarios().items():
+        assert [r.stem.split("_")[0] for r in rutas] == ["1", "2", "3", "4", "5"], nivel
+        expandidos = [bfs(e.mapa, e.inicial).expandidos for e in map(cargar_archivo, rutas)]
+        assert expandidos == sorted(expandidos), nivel
+
+
+def test_demo_no_tiene_solucion_y_no_entra_en_experimentos():
+    demos = listar_demos()
+    assert demos, "falta el mapa de demostración"
+    experimentos = {r for rutas in listar_escenarios().values() for r in rutas}
+    for ruta in demos:
+        assert ruta not in experimentos
+        esc = cargar_archivo(ruta)
+        assert bfs(esc.mapa, esc.inicial).resultado == "sin_solucion"

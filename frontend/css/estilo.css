@@ -364,6 +364,21 @@ table.traza .total {
 }
 table.traza td:nth-child(3) .total { background: #e3edf9; color: var(--acento); }
 table.traza td:nth-child(4) .total { background: #e4f4ea; color: #1d6b3c; }
+table.traza td.descartes .total { background: #fdeef0; color: var(--descartados); }
+table.traza .acumulado { font-family: system-ui, sans-serif; font-size: 0.7rem; color: var(--texto-suave); margin-top: 0.2rem; }
+table.traza .regla {
+  display: inline-block;
+  font-family: system-ui, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  color: #fff;
+  background: var(--descartados);
+}
+table.traza .regla-esquina { background: #b5470f; }
+table.traza .regla-estatica { background: #8e2a8e; }
+table.traza .regla-h_inf { background: var(--descartados); }
 table.traza ol, table.traza ul { margin: 0; padding: 0; list-style: none; }
 table.traza li { padding: 0.08rem 0; }
 table.traza li + li { border-top: 1px dotted #e2dccf; }
