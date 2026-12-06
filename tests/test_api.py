@@ -93,6 +93,10 @@ def test_ejecutar_respuesta_completa(cliente):
     ultimo = d["visualizacion"]["camino"][-1]
     assert sorted(ultimo["cajas"]) == sorted(d["escenario"]["destinos"])
     assert set(d["visualizacion"]["camino"][0]) == {"direccion", "empuje", "montacargas", "cajas"}
+    traza = d["visualizacion"]["traza"]
+    assert len(traza["filas"]) == len(d["visualizacion"]["pasos"])
+    assert set(traza["filas"][0]) == {"paso", "nodo", "g", "h", "f", "lista_abierta", "lista_cerrada", "recortado"}
+    assert traza["final"]["costo"] == d["medicion"]["costo"]
 
 
 def test_ejecutar_configuracion_personalizada(cliente):

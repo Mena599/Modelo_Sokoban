@@ -119,5 +119,6 @@ def ejecutar():
             "total_pasos": vis.total_pasos,
             "pasos": [p._asdict() for p in vis.pasos],
             "camino": vis.camino,
+            "traza": vis.traza,
         },
     })

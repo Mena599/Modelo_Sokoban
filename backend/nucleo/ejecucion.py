@@ -12,7 +12,6 @@ los mismos estados; una prueba lo verifica.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 from typing import NamedTuple
 
@@ -23,6 +22,7 @@ from .heuristicas import HEURISTICAS, crear_hE
 from .metricas import Cronometro
 from .modelo import DIRECCIONES, Celda, Estado, Mapa, Sucesor
 from .poda import crear_podas
+from .traza import construir_traza, indices_elegidos
 
 # Límites (sección 7 del PDF; provisionales hasta la corrida piloto).
 LIMITE_TIEMPO_MEDICION_S = 30.0
@@ -133,6 +133,7 @@ class Visualizacion:
     k: int                       # se guarda uno de cada k pasos
     total_pasos: int             # expansiones de la corrida
     camino: list[dict] = field(default_factory=list)
+    traza: dict = field(default_factory=dict)   # tabla de traza (traza.py), solo presentación
 
     @property
     def recortado(self) -> bool:
@@ -161,10 +162,7 @@ def compactar_registro(registro: list, mapa: Mapa, max_pasos: int = MAX_PASOS) -
                 crudos[-1][4] = descartados
 
     total = len(crudos)
-    k = max(1, math.ceil(total / max_pasos))
-    elegidos = [i for i in range(total) if i % k == 0]
-    if total and elegidos[-1] != total - 1:
-        elegidos.append(total - 1)
+    elegidos, k = indices_elegidos(total, max_pasos)
 
     pasos = []
     for i in elegidos:
@@ -197,4 +195,6 @@ def corrida_visualizacion(config: Configuracion, mapa: Mapa, inicial: Estado,
     registro: list = []
     r = ejecutar(config, mapa, inicial, limite_tiempo_s, limite_estados, registro)
     pasos, k, total = compactar_registro(registro, mapa, max_pasos)
-    return Visualizacion(r.resultado, pasos, k, total, camino_a_lista(mapa, r.camino))
+    camino = camino_a_lista(mapa, r.camino)
+    traza = construir_traza(registro, mapa, config.algoritmo, camino, r.resultado, max_pasos)
+    return Visualizacion(r.resultado, pasos, k, total, camino, traza)

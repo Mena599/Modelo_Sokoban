@@ -12,9 +12,13 @@
 </head>
 <body>
   <header class="encabezado">
-    <h1>Reacomodo de cajas en un almacén</h1>
-    <p>Búsqueda con restricciones: BFS, A* con heurísticas hN, hM, hE y poda de posiciones muertas</p>
+    <div class="logo" aria-hidden="true"><span></span></div>
+    <div>
+      <h1>Reacomodo de cajas en un almacén</h1>
+      <p>Búsqueda con restricciones: BFS, A* con heurísticas hN, hM, hE y poda de posiciones muertas</p>
+    </div>
   </header>
+  <div class="franja-precaucion" aria-hidden="true"></div>
 
   <main class="app">
     <!-- Izquierda: controles -->
@@ -99,6 +103,20 @@
             <output id="txt-velocidad" for="velocidad"></output>
           </div>
         </div>
+      </section>
+
+      <section class="tarjeta tarjeta-traza" aria-labelledby="t-traza">
+        <h2 id="t-traza">Traza de la búsqueda</h2>
+        <div class="traza-marco" id="traza-marco">
+          <table class="traza">
+            <thead>
+              <tr><th>Paso</th><th>Nodo actual</th><th>Lista abierta</th><th>Lista cerrada</th><th>Ruta final y costo</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="nota" id="nota-traza"></p>
+        <p class="nota">Nodo: M(fila,col) = montacargas, B{…} = cajas. Haz clic en una fila para ver ese paso en el tablero. En la ruta, las flechas dobles (⇑ ⇓ ⇐ ⇒) son empujes.</p>
       </section>
 
       <section class="tarjeta" id="tarjeta-ruta" hidden>

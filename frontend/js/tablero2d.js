@@ -2,17 +2,20 @@
 // y, al final, la ruta de la solución con el recorrido del montacargas.
 
 const COLORES = {
-  pared: "#2f3a4a",
-  suelo: "#f4f1ea",
-  rejilla: "#e3ddd0",
-  destino: "#1f9d7a",
-  caja: "#b9772f",
-  cajaBorde: "#7d4e1c",
-  cajaOk: "#1f9d7a",
-  cajaOkBorde: "#136650",
-  montacargas: "#f2b705",
-  montacargasBorde: "#6b5200",
-  rastro: "#8fb3f0",
+  // Tema almacén (los mismos tonos que las variables de estilo.css)
+  pared: "#3a414b",
+  paredLuz: "#4f5763",
+  paredSombra: "#2b3038",
+  suelo: "#e9e3d5",
+  rejilla: "#d4cbb6",
+  destino: "#2e9e5b",
+  caja: "#c47a35",
+  cajaBorde: "#7f4a19",
+  cajaOk: "#2e9e5b",
+  cajaOkBorde: "#1d6b3c",
+  montacargas: "#ffc20e",
+  montacargasBorde: "#5c4500",
+  rastro: "#f08c2e",
 };
 
 const clave = ([f, c]) => `${f},${c}`;
@@ -39,7 +42,8 @@ export class Tablero2D {
   _ajustar() {
     if (!this.tablero) return;
     const { filas, columnas } = this.tablero;
-    const ancho = this.canvas.parentElement.clientWidth || 400;
+    // Se restan el relleno del marco y el borde de franjas del canvas (estilo.css).
+    const ancho = (this.canvas.parentElement.clientWidth || 440) - 40;
     this.tam = Math.max(this.tamMin, Math.min(this.tamMax, Math.floor(ancho / columnas)));
     const dpr = window.devicePixelRatio || 1;
     this.canvas.width = columnas * this.tam * dpr;
@@ -67,6 +71,14 @@ export class Tablero2D {
         if (this.paredes.has(`${f},${c}`)) {
           ctx.fillStyle = COLORES.pared;
           ctx.fillRect(x, y, tam, tam);
+          // Bloque de acero con bisel: luz arriba e izquierda, sombra abajo y derecha.
+          const b = Math.max(2, tam * 0.06);
+          ctx.fillStyle = COLORES.paredLuz;
+          ctx.fillRect(x, y, tam, b);
+          ctx.fillRect(x, y, b, tam);
+          ctx.fillStyle = COLORES.paredSombra;
+          ctx.fillRect(x, y + tam - b, tam, b);
+          ctx.fillRect(x + tam - b, y, b, tam);
         } else {
           ctx.fillStyle = COLORES.suelo;
           ctx.fillRect(x, y, tam, tam);

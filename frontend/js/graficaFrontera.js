@@ -1,8 +1,8 @@
 // Gráfica del tamaño de la frontera (por revisar) contra los estados revisados.
 // Dibuja la serie completa en tenue y resalta hasta el paso actual.
 
-const COLOR = { linea: "#2f6fde", relleno: "rgba(47, 111, 222, 0.12)", tenue: "#c9d6ee",
-                ejes: "#9aa3b2", texto: "#5b6576", marca: "#d64545" };
+const COLOR = { linea: "#e8590c", relleno: "rgba(255, 194, 14, 0.28)", tenue: "#e6dcc6",
+                ejes: "#a39b8a", texto: "#5d636d", marca: "#2b3038" };
 
 export class GraficaFrontera {
   constructor(canvas) {

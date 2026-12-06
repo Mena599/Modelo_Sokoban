@@ -139,6 +139,7 @@ Integradora_Sokoban/
 │   │   ├── estructuras.py    # cola FIFO y cola de prioridad
 │   │   ├── busqueda.py       # BFS y A* con registro opcional
 │   │   ├── ejecucion.py      # configs de la Tabla 3, corrida de medición y de visualización
+│   │   ├── traza.py          # tabla de traza (lista abierta y cerrada por paso)
 │   │   └── metricas.py       # cronómetro y estadísticas
 │   ├── escenarios/
 │   │   ├── cargador.py       # lee el formato # $ . @ *
@@ -159,6 +160,7 @@ Integradora_Sokoban/
 │   │   ├── reproductor.js    # reproduce el registro de eventos
 │   │   ├── panelMetricas.js  # métricas de búsqueda y de animación
 │   │   ├── graficaFrontera.js
+│   │   ├── tablaTraza.js     # tabla Paso | Nodo | Abierta | Cerrada | Ruta
 │   │   └── escena3d.js       # Three.js: solo la solución final
 │   └── vendor/
 │       └── three/            # three.module.js y licencia MIT, copiados localmente
@@ -172,6 +174,7 @@ Integradora_Sokoban/
 │   ├── test_poda.py
 │   ├── test_heuristicas.py   # admisibilidad contra BFS
 │   ├── test_busqueda.py
+│   ├── test_traza.py
 │   └── test_escenarios.py
 │
 └── documents/
@@ -241,6 +244,8 @@ Estado serializado como un solo entero: posición del montacargas y posiciones d
 - La interfaz muestra la ruta final y el botón 3D solo al terminar la exploración. El tiempo de animación se mide en el navegador, solo mientras se reproduce, y se marca si hubo saltos manuales; nunca se suma al de búsqueda. Si la corrida de visualización termina distinto que la de medición (límite de 10 s), se avisa.
 - Parámetros de URL para capturas: `escenario`, `config`, `auto=1`, `fin=1`, `vista=3d`, `velocidad` (0..100). Verificado con capturas de Edge sin ventana (escritorio, ventana angosta y 3D con SwiftShader).
 - Siguiente: paso 11 (corrida piloto).
+- Tabla de traza hecha (6 de diciembre de 2026). `nucleo/traza.py`: `construir_traza(registro, mapa, algoritmo, camino, resultado, max_pasos)` y `indices_elegidos` (compartido con `compactar_registro`, así las filas son los mismos pasos que se animan). Diferencias con la especificación de abajo: recibe el registro y no los `pasos`, porque `Paso` no trae el contenido de la frontera; el nodo se escribe `M(f,c) B{…}` (M = montacargas, como en el tablero) en vez de `J(…)`; la lista cerrada da el total y los 5 más recientes (no todos); la ruta y el costo van en `traza.final` (flechas dobles ⇑ ⇓ ⇐ ⇒ = empuje). El evento FRONTERA del registro ahora lleva `(g, h)` (h = None sin heurística); solo existe en la corrida de visualización. La lista abierta se reconstruye con un diccionario por código, así quedan fuera las entradas obsoletas, y se ordena como saldría: (f, h, llegada) en A*, llegada en BFS, al revés en DFS. Va en `visualizacion.traza` de `POST /api/ejecutar`. Frontend: `js/tablaTraza.js` (resalta el paso del reproductor, clic = ir a ese paso, la fila final aparece al terminar la exploración). Pruebas: `tests/test_traza.py`.
+- Tema visual "almacén" (decisión del usuario): gris acero, amarillo de seguridad, madera y franjas de precaución. Los colores están en las variables de `estilo.css` y repetidos en `tablero2d.js`, `graficaFrontera.js` y `escena3d.js`.
 - Convenciones del núcleo: las celdas libres L se numeran 0..F-1 en orden de fila y columna; un estado es `Estado(montacargas, cajas)` con índices y cajas ordenadas; `mapa.vecino[i][d]` da la celda vecina o -1 (pared). Orden fijo de direcciones: arriba, abajo, izquierda, derecha.
 - Documento de reparto de tareas: Google Doc "Reparto de tareas: Integradora".
 - Faltan en el artículo: resumen y palabras clave, objetivos, conclusiones y trabajo futuro, revisión de literatura breve, y el formato de dos columnas.
@@ -248,3 +253,26 @@ Estado serializado como un solo entero: posición del montacargas y posiciones d
 ## Nota
 
 Hay una diferencia de ortografía en el nombre de una integrante: "Elvelyn" en las conversaciones y "Evelyn" en el PDF del equipo. Confirmar antes de usarlo en documentos finales.
+
+## Tabla de traza en el frontend (hecha; especificación original)
+
+Agregar una tabla debajo del tablero, como la de clase, con columnas: **Paso | Nodo actual | Lista abierta | Lista cerrada | Ruta final y costo**. Es solo presentación: no cambia ninguna métrica de la corrida de medición.
+
+- **Fuente de datos:** los `pasos` de la corrida de visualización (`Paso` en `nucleo/busqueda.py`). Cada paso es una expansión. El nodo actual es el tablero expandido. La lista cerrada son los nodos de los pasos anteriores. La lista abierta es la frontera tras agregar los sucesores.
+- **Backend:** `backend/nucleo/traza.py` con `construir_traza(pasos, camino, costo)`. Cada fila tiene: paso, nodo en formato compacto (por ejemplo `J(2,1) B{(1,2)}`), g, h, f, lista_abierta (los 10 de menor f, con "y N más" si hay más) y lista_cerrada.
+  - Filtrar de la lista abierta las entradas obsoletas (estados ya cerrados o con un g mayor al mejor conocido), porque A* usa borrado perezoso.
+  - La última fila tiene el camino como movimientos (↑ ↓ ← →, marcando empujes) y el costo total. Si no hay camino, dice "Sin solución".
+  - Si el registro está recortado (`recortado`), cada fila lo indica para que el frontend muestre el aviso.
+  - Si `Paso` no trae g, h y f de cada nodo de la frontera, agregarlos en `busqueda.py`. Son datos de la búsqueda, no del frontend.
+  - Incluir la traza en el campo `visualizacion` de la respuesta de `POST /api/ejecutar`.
+- **Frontend:** `frontend/js/tablaTraza.js` solo dibuja la tabla. Va en `index.html`, debajo del tablero, con estilos en `estilo.css`: fuente monoespaciada y scroll si hay muchas filas. Resalta la fila del paso que muestra el reproductor, y al hacer clic en una fila el tablero se posiciona en ese paso.
+- **Pruebas:** `tests/test_traza.py` con un mapa pequeño:
+  - Número de filas igual al de expansiones.
+  - Lista abierta sin obsoletos y ordenada por f.
+  - Lista cerrada creciente.
+  - Costo de la última fila igual al de BFS.
+  - Caso sin solución.
+  - Que la traza no cambie las métricas de la corrida de medición.
+- **Aceptación:** en `medio/mano_1` el costo final coincide con BFS. `pytest` pasa. En `dificil` la página no se traba: la tabla tiene scroll y muestra solo los pasos guardados.
+
+Antes de programar, indicar qué archivos se van a tocar y esperar confirmación.

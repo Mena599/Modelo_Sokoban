@@ -195,7 +195,7 @@ def test_registro_no_cambia_las_metricas():
            (sin.costo, sin.expandidos, sin.generados, sin.memoria_max)
 
     tipos = [e[0] for e in registro]
-    assert registro[0] == (FRONTERA, codificar(esc.inicial, esc.mapa.F), None)
+    assert registro[0] == (FRONTERA, codificar(esc.inicial, esc.mapa.F), (0, None))
     assert tipos.count(EXPANDIR) == con.expandidos
     # Cada estado entra a la frontera una vez en BFS.
     codigos_frontera = [e[1] for e in registro if e[0] == FRONTERA]

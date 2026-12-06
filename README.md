@@ -45,6 +45,8 @@ Opciones: `python run.py --puerto 8000` y `python run.py --sin-navegador`.
 3. Pulsa **Ejecutar búsqueda**. Primero se anima la exploración (tablero del estado expandido, contadores y gráfica de la frontera) y luego la ruta final.
 4. Con los botones y la barra se pausa, se avanza paso a paso o se salta al final. Si hay solución, **Ver solución en 3D** la reproduce con Three.js.
 
+Debajo del tablero, la **traza de la búsqueda** muestra por paso el nodo actual (g, h, f), la lista abierta, la lista cerrada y, al final, la ruta y su costo. Al hacer clic en una fila, el tablero va a ese paso.
+
 Las métricas de búsqueda (corrida de medición, en Python) y las de animación (en el navegador) se muestran en paneles separados.
 
 Parámetros de URL útiles para capturas: `?escenario=dificil/mano_1&config=astar_hE_esq_est&auto=1` ejecuta al abrir; `&fin=1` salta al final; `&vista=3d` abre la escena 3D; `&velocidad=0..100` fija la velocidad.

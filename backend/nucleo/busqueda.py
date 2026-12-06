@@ -29,10 +29,12 @@ Convenciones (deben coincidir con la Tabla 4 del PDF):
 - El conjunto de visitados y el de cerrados guardan enteros (codificacion.py).
 
 Registro (solo en la corrida de visualización): tuplas (tipo, código, extra).
-- (FRONTERA, código, None): un estado entra a la frontera.
+- (FRONTERA, código, (g, h)): un estado entra a la frontera; h es None sin heurística.
+  Si A* lo reabre con menor g, aparece otra vez con el g nuevo.
 - (EXPANDIR, código, tamaño de la frontera justo después de sacarlo).
 - (DESCARTAR, código, nombre de la regla).
-ejecucion.compactar_registro lo convierte en pasos para la interfaz.
+ejecucion.compactar_registro lo convierte en pasos para la interfaz y traza.py
+en la tabla de traza (lista abierta y cerrada por paso).
 """
 
 from __future__ import annotations
@@ -164,9 +166,10 @@ def buscar(
             return fin(SIN_SOLUCION)
         frontera.agregar((c0, inicial), prioridad(0, h0))
     else:
+        h0 = None
         frontera.agregar((c0, inicial))
     if registro is not None:
-        registro.append((FRONTERA, c0, None))
+        registro.append((FRONTERA, c0, (0, h0)))
 
     while frontera:
         c, s = frontera.sacar()
@@ -220,7 +223,7 @@ def buscar(
             else:
                 frontera.agregar((ct, t))
             if registro is not None:
-                registro.append((FRONTERA, ct, None))
+                registro.append((FRONTERA, ct, (gt, ht if con_h else None)))
 
         memoria = len(frontera) + len(cerrados)
         if memoria > memoria_max:

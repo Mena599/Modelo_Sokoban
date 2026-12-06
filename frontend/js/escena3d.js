@@ -5,8 +5,8 @@ import * as THREE from "three";
 import { OrbitControls } from "../vendor/three/OrbitControls.js";
 
 const COLORES = {
-  suelo: 0xf4f1ea, pared: 0x2f3a4a, destino: 0x1f9d7a,
-  caja: 0xb9772f, cajaOk: 0x1f9d7a, cuerpo: 0xf2b705, mastil: 0x3b3b3b, fondo: 0xdfe6ef,
+  suelo: 0xe9e3d5, pared: 0x3a414b, destino: 0x2e9e5b,
+  caja: 0xc47a35, cajaOk: 0x2e9e5b, cuerpo: 0xffc20e, mastil: 0x2b3038, fondo: 0xd9d4c8,
 };
 const DURACION_MOVIMIENTO = 0.28; // segundos por movimiento
 const ANGULO = { arriba: Math.PI, abajo: 0, izquierda: -Math.PI / 2, derecha: Math.PI / 2 };

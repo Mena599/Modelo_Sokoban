@@ -7,11 +7,13 @@
 //   &auto=1                     ejecutar al abrir
 //   &fin=1                      saltar al final (ruta completa) en cuanto llegue el resultado
 //   &velocidad=60               posición del control de velocidad (0 a 100)
+//   &vista=3d                   con auto=1, abrir la escena 3D al terminar
 
 import * as api from "./api.js";
 import { Tablero2D } from "./tablero2d.js";
 import { Reproductor, velocidadDesdeControl } from "./reproductor.js";
 import { GraficaFrontera } from "./graficaFrontera.js";
+import { TablaTraza } from "./tablaTraza.js";
 import { mostrarAnimacion, mostrarBusqueda, mostrarContadores, textoResultado } from "./panelMetricas.js";
 
 const $ = (id) => document.getElementById(id);
@@ -23,6 +25,10 @@ const numero = new Intl.NumberFormat("es-MX");
 
 const tablero = new Tablero2D($("tablero"));
 const grafica = new GraficaFrontera($("grafica"));
+const traza = new TablaTraza($("traza-marco"), $("nota-traza"), (i) => {
+  reproductor.pausar();
+  reproductor.ir(i);
+});
 const contadores = { porRevisar: $("c-por-revisar"), revisados: $("c-revisados"), descartados: $("c-descartados") };
 
 let respuesta = null;   // última respuesta de /api/ejecutar
@@ -169,6 +175,7 @@ function limpiarResultados() {
   animacion = null;
   reproductor.cargar([], []);
   grafica.limpiar();
+  traza.limpiar();
   mostrarContadores(contadores, null);
   mostrarBusqueda($("metricas-busqueda"), null);
   mostrarAnimacion($("metricas-animacion"), null);
@@ -201,6 +208,7 @@ async function ejecutarBusqueda({ alFinal = false } = {}) {
   tablero.setTablero(escenario);
   mostrarBusqueda($("metricas-busqueda"), medicion, configuracion);
   grafica.setDatos(vis.pasos);
+  traza.setTraza(vis.traza);
   $("nota-grafica").textContent = vis.recortado
     ? `Eje horizontal: estados revisados. Se muestra uno de cada ${vis.k} pasos.`
     : "Eje horizontal: estados revisados.";
@@ -231,6 +239,7 @@ function terminarExploracion({ tiempoMs, conSaltos }) {
   const { medicion, visualizacion: vis } = respuesta;
   animacion = { ...animacion, tiempoMs, conSaltos, terminada: true, velocidad: reproductor.velocidad };
   mostrarAnimacion($("metricas-animacion"), animacion);
+  traza.mostrarFinal(true);
 
   if (medicion.resultado === "solucion") {
     aviso("exito", `Solución encontrada: ${medicion.costo} movimientos, ${medicion.empujes} empujes.`,
@@ -262,6 +271,7 @@ function mostrarCuadro(c) {
     tablero.dibujar({ montacargas: p.montacargas, cajas: p.cajas });
     mostrarContadores(contadores, p);
     grafica.dibujar(c.indice);
+    traza.resaltar(c.indice);
     $("fase").textContent = `Exploración: ${numero.format(p.expandidos)} de ${numero.format(vis.total_pasos)} revisados`;
     marcarRuta(-1);
   } else {
@@ -271,6 +281,7 @@ function mostrarCuadro(c) {
     tablero.dibujar({ montacargas: c.dato.montacargas, cajas: c.dato.cajas, rastro });
     mostrarContadores(contadores, vis.pasos[vis.pasos.length - 1]);
     grafica.dibujar(vis.pasos.length - 1);
+    traza.resaltar(vis.pasos.length);  // fila final: ruta y costo
     $("fase").textContent = `Ruta final: movimiento ${c.indice} de ${c.total - 1}`;
     marcarRuta(c.indice - 1);
   }
@@ -303,7 +314,12 @@ function marcarRuta(hasta) {
     spans[i].classList.toggle("hecho", i < hasta);
     spans[i].classList.toggle("actual", i === hasta);
   }
-  spans[hasta]?.scrollIntoView({ block: "nearest" });
+  const s = spans[hasta];
+  if (s) {  // desplaza solo la lista de la ruta, no la página
+    const c = $("ruta");
+    if (s.offsetTop < c.scrollTop) c.scrollTop = s.offsetTop;
+    else if (s.offsetTop + s.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTop = s.offsetTop + s.offsetHeight - c.clientHeight;
+  }
 }
 
 // --- Velocidad y controles -----------------------------------------------------------------
@@ -354,4 +370,5 @@ $("btn-3d-reiniciar").addEventListener("click", () => { escena3d?.reiniciar(); $
 $("btn-3d-cerrar").addEventListener("click", () => $("dialogo-3d").close());
 $("dialogo-3d").addEventListener("close", () => { escena3d?.destruir(); escena3d = null; });
 
+traza.limpiar();
 iniciar();
