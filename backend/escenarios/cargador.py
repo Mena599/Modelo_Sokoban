@@ -81,6 +81,39 @@ def cargar_archivo(ruta: str | Path) -> Escenario:
     return cargar_texto(ruta.read_text(encoding="utf-8"), ruta.stem)
 
 
+DATOS = Path(__file__).parent / "datos"
+NIVELES = ("facil", "medio", "dificil")
+
+
+def listar_escenarios(directorio: Path = DATOS) -> dict[str, list[Path]]:
+    """Archivos .txt de cada nivel, ordenados por nombre."""
+    return {nivel: sorted((directorio / nivel).glob("*.txt")) for nivel in NIVELES}
+
+
+def a_texto(mapa: Mapa, estado: Estado) -> str:
+    """Inverso de cargar_texto: dibuja el estado con los símbolos estándar."""
+    p = mapa.celda(estado.montacargas)
+    cajas = {mapa.celda(b) for b in estado.cajas}
+    destinos = {mapa.celda(z) for z in mapa.destinos}
+    renglones = []
+    for f in range(mapa.filas):
+        r = []
+        for c in range(mapa.columnas):
+            x = (f, c)
+            if mapa.es_pared(x):
+                r.append(PARED)
+            elif x == p:
+                r.append("+" if x in destinos else "@")
+            elif x in cajas:
+                r.append("*" if x in destinos else "$")
+            elif x in destinos:
+                r.append(".")
+            else:
+                r.append(" ")
+        renglones.append("".join(r))
+    return "\n".join(renglones) + "\n"
+
+
 def _alcanzables(inicio: Celda, no_pared: set[Celda]) -> set[Celda]:
     """Celdas a las que se llega desde inicio sin cruzar paredes (las cajas no bloquean)."""
     vistos = {inicio}
