@@ -1,4 +1,4 @@
-nivel,familia,podas,configuracion,n,n_limite,expandidos_prom,expandidos_desv,generados_prom,generados_desv,memoria_max_prom,memoria_max_desv,tiempo_promedio_ms_prom,tiempo_promedio_ms_desv,desc_esquina_prom,desc_estatica_prom,desc_h_inf_prom,desc_total_prom,reduccion_expandidos_prom,reduccion_expandidos_desv
+﻿nivel,familia,podas,configuracion,n,n_limite,expandidos_prom,expandidos_desv,generados_prom,generados_desv,memoria_max_prom,memoria_max_desv,tiempo_promedio_ms_prom,tiempo_promedio_ms_desv,desc_esquina_prom,desc_estatica_prom,desc_h_inf_prom,desc_total_prom,reduccion_expandidos_prom,reduccion_expandidos_desv
 facil,bfs,ninguna,bfs,5,0,17.2,9.679876,39.8,26.864475,24.2,13.953494,0.055324,0.027971,0.0,0.0,0.0,0.0,0.0,0.0
 facil,bfs,esquinas,bfs_esq,5,0,16.6,9.181503,38.6,25.909458,22.0,12.349089,0.054348,0.026194,1.0,0.0,0.0,1.0,0.025714,0.041459
 facil,bfs,estatica,bfs_est,5,0,14.8,7.259477,33.6,20.156885,18.0,7.516648,0.05858,0.020322,0.0,1.8,0.0,1.8,0.099048,0.100023

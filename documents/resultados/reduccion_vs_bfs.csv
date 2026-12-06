@@ -1,4 +1,4 @@
-nivel,escenario,configuracion,expandidos,expandidos_bfs,reduccion_expandidos,reduccion_generados,reduccion_tiempo
+﻿nivel,escenario,configuracion,expandidos,expandidos_bfs,reduccion_expandidos,reduccion_generados,reduccion_tiempo
 facil,1_destinos_cercanos,bfs,7,7,0.0,0.0,0.0
 facil,1_destinos_cercanos,astar_hN,4,7,0.428571,0.428571,-0.04742
 facil,1_destinos_cercanos,astar_hM_esq,4,7,0.428571,0.428571,-0.378661
