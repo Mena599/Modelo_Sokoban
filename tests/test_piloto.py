@@ -24,6 +24,6 @@ def test_piloto_facil(tmp_path):
         if f["configuracion"] in ("bfs", "dfs"):
             # Sin reaperturas, frontera + cerrados son estados distintos.
             assert f["memoria_max"] <= f["alcanzables"]
-    with salida.open(encoding="utf-8") as fh:
+    with salida.open(encoding="utf-8-sig") as fh:
         assert len(list(csv.DictReader(fh))) == len(filas)
     assert "Límites alcanzados: 0." in resumen(filas)

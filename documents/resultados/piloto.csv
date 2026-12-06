@@ -1,4 +1,4 @@
-nivel,escenario,configuracion,medida,F,cajas,cota_espacio,alcanzables,resultado,costo,expandidos,generados,memoria_max,tiempo_mediana_ms,tiempo_max_ms,tiempo_visualizacion_ms,resultado_visualizacion,pct_limite_tiempo,pct_limite_tiempo_vis,pct_limite_memoria
+﻿nivel,escenario,configuracion,medida,F,cajas,cota_espacio,alcanzables,resultado,costo,expandidos,generados,memoria_max,tiempo_mediana_ms,tiempo_max_ms,tiempo_visualizacion_ms,resultado_visualizacion,pct_limite_tiempo,pct_limite_tiempo_vis,pct_limite_memoria
 facil,1_destinos_cercanos,bfs,True,8,2,168,24,solucion,3,7,14,11,0.032,0.178,0.19,solucion,0.0006,0.0019,0.0037
 facil,1_destinos_cercanos,astar_hN,True,8,2,168,24,solucion,3,4,8,8,0.029,0.033,0.112,solucion,0.0001,0.0011,0.0027
 facil,1_destinos_cercanos,astar_hM_esq,True,8,2,168,24,solucion,3,4,8,8,0.035,0.038,0.108,solucion,0.0001,0.0011,0.0027

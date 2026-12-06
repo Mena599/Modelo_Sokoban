@@ -1,0 +1,297 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultados de los experimentos · Sokoban</title>
+<style>
+:root { --tinta:#1d2430; --tinta-2:#5b6573; --linea:#d5dae1; --fondo-grupo:#eef1f4; --mejor:#fff3c4; --acento:#f2b600; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f7f9; color: var(--tinta); font: 14px/1.45 "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 28px 48px; background: #fff; }
+header { border-bottom: 4px solid var(--acento); padding-bottom: 12px; margin-bottom: 8px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 36px 0 4px; }
+.sub, .nota { color: var(--tinta-2); }
+.nota { font-size: 12.5px; margin: 6px 0 0; }
+.indice { font-size: 13px; color: var(--tinta-2); }
+.indice a { color: inherit; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+th, td { padding: 6px 9px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+thead th { text-align: right; font-weight: 600; background: #2f3a48; color: #fff; border-bottom: none; }
+thead th:first-child, thead th.izq { text-align: left; }
+thead th small { font-weight: 400; color: #c9d1db; }
+tr.grupo th { text-align: left; background: var(--fondo-grupo); font-size: 12px; text-transform: uppercase;
+              letter-spacing: .04em; color: var(--tinta-2); padding-top: 8px; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.cfg, td.esc { white-space: nowrap; }
+table.podas th:not(:first-child), table.podas td.n { width: 19%; }
+td.mejor { background: var(--mejor); font-weight: 600; }
+.desv { color: var(--tinta-2); font-size: 11.5px; font-weight: 400; }
+.muestra { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: 0; }
+.baja { color: #1d6b3a; font-weight: 600; }
+.sube { color: #a33a1c; font-weight: 600; }
+.igual, .aviso { color: var(--tinta-2); }
+.leyenda { display: inline-block; padding: 1px 6px; background: var(--mejor); font-weight: 600; }
+figure { margin: 14px 0 0; }
+figure svg { max-width: 100%; height: auto; border: 1px solid var(--linea); }
+figcaption { font-size: 12.5px; color: var(--tinta-2); margin-top: 4px; }
+dl { display: grid; grid-template-columns: 210px 1fr; gap: 6px 16px; font-size: 13px; }
+dt { font-weight: 600; }
+dd { margin: 0; color: var(--tinta-2); }
+@media print {
+  body { background: #fff; font-size: 11px; }
+  main { padding: 0; max-width: none; }
+  .indice { display: none; }
+  h2 { break-after: avoid; }
+  table, figure, dl { break-inside: avoid; }
+  thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  td.mejor, tr.grupo th, .muestra { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@page { size: A4; margin: 14mm; }
+</style></head><body><main>
+<header><h1>Resultados de los experimentos</h1><p class="sub">Sokoban con búsqueda y restricciones · 15 escenarios en 3 niveles · 16 configuraciones · calentamiento descartado + 5 repeticiones por corrida</p></header>
+<p class="indice"><a href="#t1">Tabla 1</a> · <a href="#t2">Tabla 2</a> · <a href="#t3">Tabla 3</a> · <a href="#t4">Tabla 4</a> · <a href="#graficas">Gráficas</a> · <a href="#glosario">Glosario</a></p>
+<p class="nota">Las celdas <span class="leyenda">resaltadas</span> marcan el mejor valor del nivel (en la Tabla 3, la poda que más reduce; si ninguna reduce, no se resalta). Generado por <code>python -m backend.experimentos.correr</code> a partir de <code>corridas.csv</code>; ningún número está escrito a mano.</p>
+<section id="t1"><h2>Tabla 1. Esfuerzo de búsqueda</h2><p class="sub">Cuánto trabajo hace cada algoritmo para encontrar la solución. Menos es mejor.</p><table><thead><tr><th>Configuración</th><th>Nodos expandidos</th><th>Nodos generados</th><th>Memoria máxima<br><small>estados</small></th><th>Tiempo de búsqueda<br><small>ms</small></th><th>Expandidos frente a BFS</th></tr></thead><tbody><tr class="grupo"><th colspan="6">Nivel fácil</th></tr><tr><td class="cfg"><span class="muestra" style="background:#257de0"></span>BFS</td><td class="n">17.2 <span class="desv">± 9.7</span></td><td class="n">39.8 <span class="desv">± 26.9</span></td><td class="n">24.2 <span class="desv">± 14.0</span></td><td class="n">0.055 <span class="desv">± 0.028</span></td><td class="n">base</td></tr><tr><td class="cfg"><span class="muestra" style="background:#f47230"></span>A* + hN</td><td class="n mejor">9.6 <span class="desv">± 4.5</span></td><td class="n mejor">22.0 <span class="desv">± 13.3</span></td><td class="n">14.6 <span class="desv">± 6.8</span></td><td class="n mejor">0.049 <span class="desv">± 0.015</span></td><td class="n"><span class="baja">−40 %</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#00b894"></span>A* + hM + esquinas</td><td class="n mejor">9.6 <span class="desv">± 4.5</span></td><td class="n mejor">22.0 <span class="desv">± 13.3</span></td><td class="n">14.4 <span class="desv">± 6.4</span></td><td class="n">0.055 <span class="desv">± 0.014</span></td><td class="n"><span class="baja">−40 %</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f2a600"></span>A* + hE + esquinas + estática</td><td class="n mejor">9.6 <span class="desv">± 4.5</span></td><td class="n mejor">22.0 <span class="desv">± 13.3</span></td><td class="n mejor">14.0 <span class="desv">± 6.4</span></td><td class="n">0.059 <span class="desv">± 0.014</span></td><td class="n"><span class="baja">−40 %</span></td></tr><tr class="grupo"><th colspan="6">Nivel medio</th></tr><tr><td class="cfg"><span class="muestra" style="background:#257de0"></span>BFS</td><td class="n">470 <span class="desv">± 135</span></td><td class="n">1 138 <span class="desv">± 381</span></td><td class="n">535 <span class="desv">± 171</span></td><td class="n">1.38 <span class="desv">± 0.44</span></td><td class="n">base</td></tr><tr><td class="cfg"><span class="muestra" style="background:#f47230"></span>A* + hN</td><td class="n">274 <span class="desv">± 100</span></td><td class="n">657 <span class="desv">± 224</span></td><td class="n">325 <span class="desv">± 91</span></td><td class="n">1.01 <span class="desv">± 0.32</span></td><td class="n"><span class="baja">−41 %</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#00b894"></span>A* + hM + esquinas</td><td class="n">155 <span class="desv">± 45</span></td><td class="n">369 <span class="desv">± 90</span></td><td class="n">182 <span class="desv">± 39</span></td><td class="n">0.63 <span class="desv">± 0.14</span></td><td class="n"><span class="baja">−65 %</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f2a600"></span>A* + hE + esquinas + estática</td><td class="n mejor">122 <span class="desv">± 26</span></td><td class="n mejor">292 <span class="desv">± 60</span></td><td class="n mejor">144 <span class="desv">± 21</span></td><td class="n mejor">0.53 <span class="desv">± 0.05</span></td><td class="n"><span class="baja">−73 %</span></td></tr><tr class="grupo"><th colspan="6">Nivel difícil</th></tr><tr><td class="cfg"><span class="muestra" style="background:#257de0"></span>BFS</td><td class="n">4 333 <span class="desv">± 3 575</span></td><td class="n">10 814 <span class="desv">± 8 810</span></td><td class="n">5 003 <span class="desv">± 4 260</span></td><td class="n">14.07 <span class="desv">± 11.95</span></td><td class="n">base</td></tr><tr><td class="cfg"><span class="muestra" style="background:#f47230"></span>A* + hN</td><td class="n">1 933 <span class="desv">± 1 874</span></td><td class="n">4 809 <span class="desv">± 4 654</span></td><td class="n">2 284 <span class="desv">± 2 070</span></td><td class="n">7.89 <span class="desv">± 7.83</span></td><td class="n"><span class="baja">−56 %</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#00b894"></span>A* + hM + esquinas</td><td class="n">951 <span class="desv">± 834</span></td><td class="n">2 358 <span class="desv">± 2 053</span></td><td class="n">1 145 <span class="desv">± 975</span></td><td class="n">5.04 <span class="desv">± 4.24</span></td><td class="n"><span class="baja">−75 %</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f2a600"></span>A* + hE + esquinas + estática</td><td class="n mejor">606 <span class="desv">± 607</span></td><td class="n mejor">1 480 <span class="desv">± 1 470</span></td><td class="n mejor">746 <span class="desv">± 775</span></td><td class="n mejor">3.41 <span class="desv">± 3.63</span></td><td class="n"><span class="baja">−81 %</span></td></tr></tbody></table><p class="nota">Promedio <span class='desv'>± desviación estándar</span> entre los 5 escenarios del nivel. La reducción se calcula en cada escenario (1 − configuración / BFS) y luego se promedia. En el nivel fácil los tiempos están por debajo de 0.1 ms, en el ruido del reloj: ahí conviene comparar por nodos.</p></section>
+<section id="t2"><h2>Tabla 2. Calidad de la solución y ramificación</h2><p class="sub">Si la solución es óptima y qué tan rápido se ramifica la búsqueda.</p><table><thead><tr><th>Configuración</th><th>Costo<br><small>movimientos</small></th><th>Empujes</th><th>Penetrancia<br><small>P = ℓ / N</small></th><th>Ramificación efectiva b*<br><small>hijos por nodo</small></th><th>Ramificación promedio<br><small>generados / expandidos</small></th><th>Estados descartados</th></tr></thead><tbody><tr class="grupo"><th colspan="7">Nivel fácil</th></tr><tr><td class="cfg"><span class="muestra" style="background:#257de0"></span>BFS</td><td class="n">4.4 <span class="desv">± 0.9</span></td><td class="n">2.2 <span class="desv">± 0.4</span></td><td class="n">0.171 <span class="desv">± 0.133</span></td><td class="n">1.923 <span class="desv">± 0.360</span></td><td class="n">2.17 <span class="desv">± 0.36</span></td><td class="n">0.0 <span class="desv">± 0.0</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f47230"></span>A* + hN</td><td class="n">4.4 <span class="desv">± 0.9</span></td><td class="n">2.2 <span class="desv">± 0.4</span></td><td class="n mejor">0.257 <span class="desv">± 0.131</span></td><td class="n mejor">1.628 <span class="desv">± 0.217</span></td><td class="n">2.18 <span class="desv">± 0.34</span></td><td class="n">0.0 <span class="desv">± 0.0</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#00b894"></span>A* + hM + esquinas</td><td class="n">4.4 <span class="desv">± 0.9</span></td><td class="n">2.2 <span class="desv">± 0.4</span></td><td class="n mejor">0.257 <span class="desv">± 0.131</span></td><td class="n mejor">1.628 <span class="desv">± 0.217</span></td><td class="n">2.18 <span class="desv">± 0.34</span></td><td class="n">0.2 <span class="desv">± 0.4</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f2a600"></span>A* + hE + esquinas + estática</td><td class="n">4.4 <span class="desv">± 0.9</span></td><td class="n">2.2 <span class="desv">± 0.4</span></td><td class="n mejor">0.257 <span class="desv">± 0.131</span></td><td class="n mejor">1.628 <span class="desv">± 0.217</span></td><td class="n">2.18 <span class="desv">± 0.34</span></td><td class="n">0.6 <span class="desv">± 0.9</span></td></tr><tr class="grupo"><th colspan="7">Nivel medio</th></tr><tr><td class="cfg"><span class="muestra" style="background:#257de0"></span>BFS</td><td class="n">18.8 <span class="desv">± 8.2</span></td><td class="n">5.8 <span class="desv">± 0.8</span></td><td class="n">0.018 <span class="desv">± 0.011</span></td><td class="n">1.438 <span class="desv">± 0.214</span></td><td class="n">2.40 <span class="desv">± 0.15</span></td><td class="n">0.0 <span class="desv">± 0.0</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f47230"></span>A* + hN</td><td class="n">18.8 <span class="desv">± 8.2</span></td><td class="n">5.8 <span class="desv">± 0.8</span></td><td class="n">0.030 <span class="desv">± 0.010</span></td><td class="n">1.362 <span class="desv">± 0.145</span></td><td class="n">2.43 <span class="desv">± 0.15</span></td><td class="n">0.0 <span class="desv">± 0.0</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#00b894"></span>A* + hM + esquinas</td><td class="n">18.8 <span class="desv">± 8.2</span></td><td class="n">5.8 <span class="desv">± 0.8</span></td><td class="n">0.050 <span class="desv">± 0.012</span></td><td class="n">1.314 <span class="desv">± 0.139</span></td><td class="n">2.41 <span class="desv">± 0.13</span></td><td class="n">12.0 <span class="desv">± 4.8</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f2a600"></span>A* + hE + esquinas + estática</td><td class="n">18.8 <span class="desv">± 8.2</span></td><td class="n">5.8 <span class="desv">± 0.8</span></td><td class="n mejor">0.065 <span class="desv">± 0.027</span></td><td class="n mejor">1.295 <span class="desv">± 0.137</span></td><td class="n">2.41 <span class="desv">± 0.14</span></td><td class="n">12.4 <span class="desv">± 3.6</span></td></tr><tr class="grupo"><th colspan="7">Nivel difícil</th></tr><tr><td class="cfg"><span class="muestra" style="background:#257de0"></span>BFS</td><td class="n">22.2 <span class="desv">± 10.4</span></td><td class="n">7.6 <span class="desv">± 0.9</span></td><td class="n">0.007 <span class="desv">± 0.011</span></td><td class="n">1.495 <span class="desv">± 0.226</span></td><td class="n">2.46 <span class="desv">± 0.13</span></td><td class="n">0.0 <span class="desv">± 0.0</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f47230"></span>A* + hN</td><td class="n">22.2 <span class="desv">± 10.4</span></td><td class="n">7.6 <span class="desv">± 0.9</span></td><td class="n">0.020 <span class="desv">± 0.031</span></td><td class="n">1.390 <span class="desv">± 0.139</span></td><td class="n">2.46 <span class="desv">± 0.18</span></td><td class="n">0.0 <span class="desv">± 0.0</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#00b894"></span>A* + hM + esquinas</td><td class="n">22.2 <span class="desv">± 10.4</span></td><td class="n">7.6 <span class="desv">± 0.9</span></td><td class="n">0.024 <span class="desv">± 0.029</span></td><td class="n">1.352 <span class="desv">± 0.137</span></td><td class="n">2.47 <span class="desv">± 0.19</span></td><td class="n">53.8 <span class="desv">± 69.1</span></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f2a600"></span>A* + hE + esquinas + estática</td><td class="n">22.2 <span class="desv">± 10.4</span></td><td class="n">7.6 <span class="desv">± 0.9</span></td><td class="n mejor">0.030 <span class="desv">± 0.026</span></td><td class="n mejor">1.333 <span class="desv">± 0.151</span></td><td class="n">2.44 <span class="desv">± 0.19</span></td><td class="n">36.4 <span class="desv">± 29.6</span></td></tr></tbody></table><p class="nota">El costo y los empujes son iguales en las cuatro configuraciones: todas encuentran la solución óptima. Penetrancia: más alta es mejor (1 = solo se generan nodos de la solución). Ramificación b*: más baja es mejor.</p></section>
+<section id="t3"><h2>Tabla 3. Efecto de cada poda</h2><p class="sub">Nodos expandidos (promedio por nivel) de cada algoritmo con distintas reglas de poda activadas.</p><table class='podas'><thead><tr><th>Algoritmo</th><th>Sin poda</th><th>Esquinas</th><th>Estática</th><th>Esquinas + estática</th></tr></thead><tbody><tr class="grupo"><th colspan="5">Nivel fácil</th></tr><tr><td class="cfg"><span class="muestra" style="background:#257de0"></span>BFS</td><td class="n">17.2</td><td class="n">16.6<br><small><span class="baja">−3 %</span></small></td><td class="n mejor">14.8<br><small><span class="baja">−10 %</span></small></td><td class="n mejor">14.8<br><small><span class="baja">−10 %</span></small></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f47230"></span>A* + hN</td><td class="n">9.6</td><td class="n">9.6<br><small><span class="igual">igual</span></small></td><td class="n">9.6<br><small><span class="igual">igual</span></small></td><td class="n">9.6<br><small><span class="igual">igual</span></small></td></tr><tr><td class="cfg"><span class="muestra" style="background:#00b894"></span>A* + hM</td><td class="n">9.6</td><td class="n">9.6<br><small><span class="igual">igual</span></small></td><td class="n">9.6<br><small><span class="igual">igual</span></small></td><td class="n">9.6<br><small><span class="igual">igual</span></small></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f2a600"></span>A* + hE</td><td class="n">9.6</td><td class="n">9.6<br><small><span class="igual">igual</span></small></td><td class="n">9.6<br><small><span class="igual">igual</span></small></td><td class="n">9.6<br><small><span class="igual">igual</span></small></td></tr><tr class="grupo"><th colspan="5">Nivel medio</th></tr><tr><td class="cfg"><span class="muestra" style="background:#257de0"></span>BFS</td><td class="n">470</td><td class="n">250<br><small><span class="baja">−44 %</span></small></td><td class="n mejor">229<br><small><span class="baja">−49 %</span></small></td><td class="n mejor">229<br><small><span class="baja">−49 %</span></small></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f47230"></span>A* + hN</td><td class="n">274</td><td class="n">173<br><small><span class="baja">−32 %</span></small></td><td class="n mejor">155<br><small><span class="baja">−37 %</span></small></td><td class="n mejor">155<br><small><span class="baja">−37 %</span></small></td></tr><tr><td class="cfg"><span class="muestra" style="background:#00b894"></span>A* + hM</td><td class="n">244</td><td class="n">155<br><small><span class="baja">−32 %</span></small></td><td class="n mejor">137<br><small><span class="baja">−37 %</span></small></td><td class="n mejor">137<br><small><span class="baja">−37 %</span></small></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f2a600"></span>A* + hE</td><td class="n">122</td><td class="n">122<br><small><span class="igual">igual</span></small></td><td class="n">122<br><small><span class="igual">igual</span></small></td><td class="n">122<br><small><span class="igual">igual</span></small></td></tr><tr class="grupo"><th colspan="5">Nivel difícil</th></tr><tr><td class="cfg"><span class="muestra" style="background:#257de0"></span>BFS</td><td class="n">4 333</td><td class="n">2 575<br><small><span class="baja">−41 %</span></small></td><td class="n mejor">2 051<br><small><span class="baja">−53 %</span></small></td><td class="n mejor">2 051<br><small><span class="baja">−53 %</span></small></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f47230"></span>A* + hN</td><td class="n">1 933</td><td class="n">1 193<br><small><span class="baja">−27 %</span></small></td><td class="n mejor">845<br><small><span class="baja">−37 %</span></small></td><td class="n mejor">845<br><small><span class="baja">−37 %</span></small></td></tr><tr><td class="cfg"><span class="muestra" style="background:#00b894"></span>A* + hM</td><td class="n">1 433</td><td class="n">951<br><small><span class="baja">−24 %</span></small></td><td class="n mejor">657<br><small><span class="baja">−35 %</span></small></td><td class="n mejor">657<br><small><span class="baja">−35 %</span></small></td></tr><tr><td class="cfg"><span class="muestra" style="background:#f2a600"></span>A* + hE</td><td class="n">606</td><td class="n">606<br><small><span class="igual">igual</span></small></td><td class="n">606<br><small><span class="igual">igual</span></small></td><td class="n">606<br><small><span class="igual">igual</span></small></td></tr></tbody></table><p class="nota">Debajo de cada número: reducción frente al mismo algoritmo sin poda. Con hE ninguna poda reduce nodos, porque hE vale ∞ justo en las celdas muertas y esos estados ya se descartan; las podas solo cambian en qué regla se cuenta el descarte.</p></section>
+<section id="t4"><h2>Tabla 4. Detalle por escenario</h2><p class="sub">Nodos expandidos en cada uno de los 15 mapas. De aquí salen los promedios de la Tabla 1.</p><table><thead><tr><th>Escenario</th><th class='izq'>Origen</th><th>Cajas</th><th>Costo<br><small>movimientos</small></th><th><span class="muestra" style="background:#257de0"></span>BFS</th><th><span class="muestra" style="background:#f47230"></span>A* + hN</th><th><span class="muestra" style="background:#00b894"></span>A* + hM + esq.</th><th><span class="muestra" style="background:#f2a600"></span>A* + hE + esq. + est.</th><th>Reducción<br><small>hE frente a BFS</small></th></tr></thead><tbody><tr class="grupo"><th colspan="9">Nivel fácil · nodos expandidos por configuración</th></tr><tr><td class="esc">1 · Destinos cercanos</td><td>semilla 103</td><td class="n">2</td><td class="n">3</td><td class="n">7</td><td class="n mejor">4</td><td class="n mejor">4</td><td class="n mejor">4</td><td class="n"><span class="baja">−43 %</span></td></tr><tr><td class="esc">2 · Dos cajas y pilar</td><td>a mano</td><td class="n">2</td><td class="n">5</td><td class="n">8</td><td class="n mejor">7</td><td class="n mejor">7</td><td class="n mejor">7</td><td class="n"><span class="baja">−12 %</span></td></tr><tr><td class="esc">3 · Destinos apilados</td><td>semilla 101</td><td class="n">2</td><td class="n">4</td><td class="n">20</td><td class="n mejor">10</td><td class="n mejor">10</td><td class="n mejor">10</td><td class="n"><span class="baja">−50 %</span></td></tr><tr><td class="esc">4 · Dos filas</td><td>semilla 102</td><td class="n">2</td><td class="n">5</td><td class="n">21</td><td class="n mejor">11</td><td class="n mejor">11</td><td class="n mejor">11</td><td class="n"><span class="baja">−48 %</span></td></tr><tr><td class="esc">5 · Una caja sala abierta</td><td>a mano</td><td class="n">1</td><td class="n">5</td><td class="n">30</td><td class="n mejor">16</td><td class="n mejor">16</td><td class="n mejor">16</td><td class="n"><span class="baja">−47 %</span></td></tr><tr class="grupo"><th colspan="9">Nivel medio · nodos expandidos por configuración</th></tr><tr><td class="esc">1 · Tres cajas juntas</td><td>semilla 201</td><td class="n">3</td><td class="n">11</td><td class="n">323</td><td class="n">104</td><td class="n">99</td><td class="n mejor">84</td><td class="n"><span class="baja">−74 %</span></td></tr><tr><td class="esc">2 · Vuelta al bloque</td><td>a mano</td><td class="n">2</td><td class="n">32</td><td class="n">393</td><td class="n">370</td><td class="n">210</td><td class="n mejor">127</td><td class="n"><span class="baja">−68 %</span></td></tr><tr><td class="esc">3 · Destinos en esquinas</td><td>semilla 203</td><td class="n">2</td><td class="n">21</td><td class="n">429</td><td class="n">303</td><td class="n">157</td><td class="n mejor">156</td><td class="n"><span class="baja">−64 %</span></td></tr><tr><td class="esc">4 · Una ya en destino</td><td>semilla 202</td><td class="n">3</td><td class="n">16</td><td class="n">537</td><td class="n">301</td><td class="n">187</td><td class="n mejor">119</td><td class="n"><span class="baja">−78 %</span></td></tr><tr><td class="esc">5 · Tres destinos separados</td><td>a mano</td><td class="n">3</td><td class="n">14</td><td class="n">667</td><td class="n">290</td><td class="n mejor">122</td><td class="n mejor">122</td><td class="n"><span class="baja">−82 %</span></td></tr><tr class="grupo"><th colspan="9">Nivel difícil · nodos expandidos por configuración</th></tr><tr><td class="esc">1 · Dos ya en destino</td><td>semilla 302</td><td class="n">4</td><td class="n">9</td><td class="n">147</td><td class="n mejor">54</td><td class="n mejor">54</td><td class="n mejor">54</td><td class="n"><span class="baja">−63 %</span></td></tr><tr><td class="esc">2 · Inicio sobre destino</td><td>semilla 303</td><td class="n">4</td><td class="n">31</td><td class="n">2 270</td><td class="n">1 234</td><td class="n">702</td><td class="n mejor">507</td><td class="n"><span class="baja">−78 %</span></td></tr><tr><td class="esc">3 · Tres cajas</td><td>a mano</td><td class="n">3</td><td class="n">16</td><td class="n">3 709</td><td class="n">811</td><td class="n">340</td><td class="n mejor">270</td><td class="n"><span class="baja">−93 %</span></td></tr><tr><td class="esc">4 · Fila de destinos</td><td>semilla 301</td><td class="n">4</td><td class="n">34</td><td class="n">6 139</td><td class="n">4 764</td><td class="n">1 870</td><td class="n mejor">568</td><td class="n"><span class="baja">−91 %</span></td></tr><tr><td class="esc">5 · Cuatro cajas en espejo</td><td>a mano</td><td class="n">4</td><td class="n">21</td><td class="n">9 402</td><td class="n">2 803</td><td class="n">1 787</td><td class="n mejor">1 629</td><td class="n"><span class="baja">−83 %</span></td></tr></tbody></table><p class="nota">Los escenarios están numerados del más fácil al más difícil según los nodos que expande BFS. Origen: «a mano» o la semilla del generador.</p></section>
+<section id="graficas"><h2>Gráficas</h2><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="titulo-expandidos">
+<title id="titulo-expandidos">Nodos expandidos promedio por nivel y configuración (escala logarítmica)</title>
+<rect width="680" height="400" fill="#ffffff"/>
+<line x1="64" x2="664" y1="356.0" y2="356.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="360.0" text-anchor="end" font-size="11" fill="#666666">1</text>
+<line x1="64" x2="664" y1="285.0" y2="285.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="289.0" text-anchor="end" font-size="11" fill="#666666">10</text>
+<line x1="64" x2="664" y1="214.0" y2="214.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="218.0" text-anchor="end" font-size="11" fill="#666666">100</text>
+<line x1="64" x2="664" y1="143.0" y2="143.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="147.0" text-anchor="end" font-size="11" fill="#666666">1 000</text>
+<line x1="64" x2="664" y1="72.0" y2="72.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="76.0" text-anchor="end" font-size="11" fill="#666666">10 000</text>
+<text transform="translate(16 214.0) rotate(-90)" text-anchor="middle" font-size="12" fill="#666666">Nodos expandidos (escala log)</text>
+<rect x="64" y="18" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="81" y="28.5" font-size="12" fill="#191919">BFS</text>
+<rect x="119.9" y="18" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="136.9" y="28.5" font-size="12" fill="#191919">A* + hN</text>
+<rect x="201.0" y="18" width="12" height="12" rx="2" fill="#00b894"/>
+<text x="218.0" y="28.5" font-size="12" fill="#191919">A* + hM + esquinas</text>
+<rect x="351.4" y="18" width="12" height="12" rx="2" fill="#f2a600"/>
+<text x="368.4" y="28.5" font-size="12" fill="#191919">A* + hE + esquinas + estática</text>
+<path d="M92.0,356 V272.3 Q92.0,268.3 96.0,268.3 H122.5 Q126.5,268.3 126.5,272.3 V356 Z" fill="#257de0"><title>Fácil · BFS: 17 expandidos (promedio)</title></path>
+<circle cx="109.2" cy="296.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="291.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="263.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="262.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="251.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="109.2" y="242.1" text-anchor="middle" font-size="10" fill="#191919">17</text>
+<path d="M128.5,356 V290.3 Q128.5,286.3 132.5,286.3 H159.0 Q163.0,286.3 163.0,290.3 V356 Z" fill="#f47230"><title>Fácil · A* + hN: 10 expandidos (promedio)</title></path>
+<circle cx="145.8" cy="313.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="296.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="285.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="282.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="270.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="145.8" y="261.5" text-anchor="middle" font-size="10" fill="#191919">10</text>
+<path d="M165.0,356 V290.3 Q165.0,286.3 169.0,286.3 H195.5 Q199.5,286.3 199.5,290.3 V356 Z" fill="#00b894"><title>Fácil · A* + hM + esquinas: 10 expandidos (promedio)</title></path>
+<circle cx="182.2" cy="313.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="296.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="285.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="282.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="270.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="182.2" y="261.5" text-anchor="middle" font-size="10" fill="#191919">10</text>
+<path d="M201.5,356 V290.3 Q201.5,286.3 205.5,286.3 H232.0 Q236.0,286.3 236.0,290.3 V356 Z" fill="#f2a600"><title>Fácil · A* + hE + esquinas + estática: 10 expandidos (promedio)</title></path>
+<circle cx="218.8" cy="313.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="296.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="285.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="282.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="270.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="218.8" y="261.5" text-anchor="middle" font-size="10" fill="#191919">10</text>
+<text x="164.0" y="376" text-anchor="middle" font-size="12" font-weight="bold" fill="#191919">Fácil</text>
+<path d="M292.0,356 V170.3 Q292.0,166.3 296.0,166.3 H322.5 Q326.5,166.3 326.5,170.3 V356 Z" fill="#257de0"><title>Medio · BFS: 470 expandidos (promedio)</title></path>
+<circle cx="309.2" cy="177.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="171.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="169.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="162.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="155.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="309.2" y="146.5" text-anchor="middle" font-size="10" fill="#191919">470</text>
+<path d="M328.5,356 V187.0 Q328.5,183.0 332.5,183.0 H359.0 Q363.0,183.0 363.0,187.0 V356 Z" fill="#f47230"><title>Medio · A* + hN: 274 expandidos (promedio)</title></path>
+<circle cx="345.8" cy="212.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="173.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="179.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="180.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="181.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="345.8" y="164.7" text-anchor="middle" font-size="10" fill="#191919">274</text>
+<path d="M365.0,356 V204.5 Q365.0,200.5 369.0,200.5 H395.5 Q399.5,200.5 399.5,204.5 V356 Z" fill="#00b894"><title>Medio · A* + hM + esquinas: 155 expandidos (promedio)</title></path>
+<circle cx="382.2" cy="214.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="191.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="200.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="194.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="207.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="382.2" y="182.1" text-anchor="middle" font-size="10" fill="#191919">155</text>
+<path d="M401.5,356 V212.0 Q401.5,208.0 405.5,208.0 H432.0 Q436.0,208.0 436.0,212.0 V356 Z" fill="#f2a600"><title>Medio · A* + hE + esquinas + estática: 122 expandidos (promedio)</title></path>
+<circle cx="418.8" cy="219.4" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="206.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="200.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="208.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="207.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="418.8" y="191.3" text-anchor="middle" font-size="10" fill="#191919">122</text>
+<text x="364.0" y="376" text-anchor="middle" font-size="12" font-weight="bold" fill="#191919">Medio</text>
+<path d="M492.0,356 V101.8 Q492.0,97.8 496.0,97.8 H522.5 Q526.5,97.8 526.5,101.8 V356 Z" fill="#257de0"><title>Difícil · BFS: 4 333 expandidos (promedio)</title></path>
+<circle cx="509.2" cy="202.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="117.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="102.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="87.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="73.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="509.2" y="64.9" text-anchor="middle" font-size="10" fill="#191919">4 333</text>
+<path d="M528.5,356 V126.7 Q528.5,122.7 532.5,122.7 H559.0 Q563.0,122.7 563.0,126.7 V356 Z" fill="#f47230"><title>Difícil · A* + hN: 1 933 expandidos (promedio)</title></path>
+<circle cx="545.8" cy="233.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="136.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="149.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="94.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="111.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="545.8" y="85.9" text-anchor="middle" font-size="10" fill="#191919">1 933</text>
+<path d="M565.0,356 V148.6 Q565.0,144.6 569.0,144.6 H595.5 Q599.5,144.6 599.5,148.6 V356 Z" fill="#00b894"><title>Difícil · A* + hM + esquinas: 951 expandidos (promedio)</title></path>
+<circle cx="582.2" cy="233.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="153.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="176.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="123.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="125.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="582.2" y="114.7" text-anchor="middle" font-size="10" fill="#191919">951</text>
+<path d="M601.5,356 V162.5 Q601.5,158.5 605.5,158.5 H632.0 Q636.0,158.5 636.0,162.5 V356 Z" fill="#f2a600"><title>Difícil · A* + hE + esquinas + estática: 606 expandidos (promedio)</title></path>
+<circle cx="618.8" cy="233.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="163.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="183.4" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="160.4" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="128.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="618.8" y="119.0" text-anchor="middle" font-size="10" fill="#191919">606</text>
+<text x="564.0" y="376" text-anchor="middle" font-size="12" font-weight="bold" fill="#191919">Difícil</text>
+<line x1="64" x2="664" y1="356" y2="356" stroke="#666666" stroke-width="1"/>
+<text x="664" y="392" text-anchor="end" font-size="10" fill="#666666">Barra: promedio de 5 escenarios · punto: cada escenario</text>
+</svg><figcaption>Figura 1. Nodos expandidos por nivel (escala logarítmica: cada línea es 10 veces la anterior). Barra = promedio; punto = cada escenario.</figcaption></figure><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="titulo-tiempo">
+<title id="titulo-tiempo">Tiempo de búsqueda promedio por nivel y configuración (escala logarítmica)</title>
+<rect width="680" height="400" fill="#ffffff"/>
+<line x1="64" x2="664" y1="356.0" y2="356.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="360.0" text-anchor="end" font-size="11" fill="#666666">0.01</text>
+<line x1="64" x2="664" y1="285.0" y2="285.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="289.0" text-anchor="end" font-size="11" fill="#666666">0.1</text>
+<line x1="64" x2="664" y1="214.0" y2="214.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="218.0" text-anchor="end" font-size="11" fill="#666666">1</text>
+<line x1="64" x2="664" y1="143.0" y2="143.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="147.0" text-anchor="end" font-size="11" fill="#666666">10</text>
+<line x1="64" x2="664" y1="72.0" y2="72.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="56" y="76.0" text-anchor="end" font-size="11" fill="#666666">100</text>
+<text transform="translate(16 214.0) rotate(-90)" text-anchor="middle" font-size="12" fill="#666666">Tiempo de búsqueda en ms (escala log)</text>
+<rect x="64" y="18" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="81" y="28.5" font-size="12" fill="#191919">BFS</text>
+<rect x="119.9" y="18" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="136.9" y="28.5" font-size="12" fill="#191919">A* + hN</text>
+<rect x="201.0" y="18" width="12" height="12" rx="2" fill="#00b894"/>
+<text x="218.0" y="28.5" font-size="12" fill="#191919">A* + hM + esquinas</text>
+<rect x="351.4" y="18" width="12" height="12" rx="2" fill="#f2a600"/>
+<text x="368.4" y="28.5" font-size="12" fill="#191919">A* + hE + esquinas + estática</text>
+<path d="M92.0,356 V307.3 Q92.0,303.3 96.0,303.3 H122.5 Q126.5,303.3 126.5,307.3 V356 Z" fill="#257de0"><title>Fácil · BFS: 0.06 ms (promedio)</title></path>
+<circle cx="109.2" cy="323.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="325.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="299.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="298.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="109.2" cy="287.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="109.2" y="278.1" text-anchor="middle" font-size="10" fill="#191919">0.06</text>
+<path d="M128.5,356 V311.2 Q128.5,307.2 132.5,307.2 H159.0 Q163.0,307.2 163.0,311.2 V356 Z" fill="#f47230"><title>Fácil · A* + hN: 0.05 ms (promedio)</title></path>
+<circle cx="145.8" cy="322.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="315.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="304.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="303.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="145.8" cy="296.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="145.8" y="287.3" text-anchor="middle" font-size="10" fill="#191919">0.05</text>
+<path d="M165.0,356 V307.6 Q165.0,303.6 169.0,303.6 H195.5 Q199.5,303.6 199.5,307.6 V356 Z" fill="#00b894"><title>Fácil · A* + hM + esquinas: 0.05 ms (promedio)</title></path>
+<circle cx="182.2" cy="313.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="311.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="301.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="301.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="182.2" cy="294.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="182.2" y="285.6" text-anchor="middle" font-size="10" fill="#191919">0.05</text>
+<path d="M201.5,356 V305.1 Q201.5,301.1 205.5,301.1 H232.0 Q236.0,301.1 236.0,305.1 V356 Z" fill="#f2a600"><title>Fácil · A* + hE + esquinas + estática: 0.06 ms (promedio)</title></path>
+<circle cx="218.8" cy="312.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="306.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="298.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="298.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="218.8" cy="292.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="218.8" y="283.8" text-anchor="middle" font-size="10" fill="#191919">0.06</text>
+<text x="164.0" y="376" text-anchor="middle" font-size="12" font-weight="bold" fill="#191919">Fácil</text>
+<path d="M292.0,356 V208.1 Q292.0,204.1 296.0,204.1 H322.5 Q326.5,204.1 326.5,208.1 V356 Z" fill="#257de0"><title>Medio · BFS: 1.38 ms (promedio)</title></path>
+<circle cx="309.2" cy="215.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="211.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="208.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="199.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="309.2" cy="192.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="309.2" y="183.0" text-anchor="middle" font-size="10" fill="#191919">1.38</text>
+<path d="M328.5,356 V217.8 Q328.5,213.8 332.5,213.8 H359.0 Q363.0,213.8 363.0,217.8 V356 Z" fill="#f47230"><title>Medio · A* + hN: 1.01 ms (promedio)</title></path>
+<circle cx="345.8" cy="239.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="206.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="211.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="209.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="345.8" cy="211.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="345.8" y="197.7" text-anchor="middle" font-size="10" fill="#191919">1.01</text>
+<path d="M365.0,356 V232.3 Q365.0,228.3 369.0,228.3 H395.5 Q399.5,228.3 399.5,232.3 V356 Z" fill="#00b894"><title>Medio · A* + hM + esquinas: 0.63 ms (promedio)</title></path>
+<circle cx="382.2" cy="236.4" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="222.4" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="229.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="221.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="382.2" cy="234.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="382.2" y="212.7" text-anchor="middle" font-size="10" fill="#191919">0.63</text>
+<path d="M401.5,356 V237.8 Q401.5,233.8 405.5,233.8 H432.0 Q436.0,233.8 436.0,237.8 V356 Z" fill="#f2a600"><title>Medio · A* + hE + esquinas + estática: 0.53 ms (promedio)</title></path>
+<circle cx="418.8" cy="239.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="234.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="230.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="232.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="418.8" cy="233.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="418.8" y="221.1" text-anchor="middle" font-size="10" fill="#191919">0.53</text>
+<text x="364.0" y="376" text-anchor="middle" font-size="12" font-weight="bold" fill="#191919">Medio</text>
+<path d="M492.0,356 V136.5 Q492.0,132.5 496.0,132.5 H522.5 Q526.5,132.5 526.5,136.5 V356 Z" fill="#257de0"><title>Difícil · BFS: 14.1 ms (promedio)</title></path>
+<circle cx="509.2" cy="238.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="155.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="137.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="121.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="509.2" cy="107.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="509.2" y="98.9" text-anchor="middle" font-size="10" fill="#191919">14.1</text>
+<path d="M528.5,356 V154.3 Q528.5,150.3 532.5,150.3 H559.0 Q563.0,150.3 563.0,154.3 V356 Z" fill="#f47230"><title>Difícil · A* + hN: 7.89 ms (promedio)</title></path>
+<circle cx="545.8" cy="257.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="167.7" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="177.2" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="122.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="545.8" cy="138.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="545.8" y="113.1" text-anchor="middle" font-size="10" fill="#191919">7.89</text>
+<path d="M565.0,356 V168.1 Q565.0,164.1 569.0,164.1 H595.5 Q599.5,164.1 599.5,168.1 V356 Z" fill="#00b894"><title>Difícil · A* + hM + esquinas: 5.04 ms (promedio)</title></path>
+<circle cx="582.2" cy="243.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="177.3" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="186.0" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="145.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="582.2" cy="143.4" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="582.2" y="134.4" text-anchor="middle" font-size="10" fill="#191919">5.04</text>
+<path d="M601.5,356 V180.2 Q601.5,176.2 605.5,176.2 H632.0 Q636.0,176.2 636.0,180.2 V356 Z" fill="#f2a600"><title>Difícil · A* + hE + esquinas + estática: 3.41 ms (promedio)</title></path>
+<circle cx="618.8" cy="237.5" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="184.8" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="203.6" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="180.9" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<circle cx="618.8" cy="144.1" r="3" fill="#191919" fill-opacity="0.55" stroke="#ffffff" stroke-width="1"/>
+<text x="618.8" y="135.1" text-anchor="middle" font-size="10" fill="#191919">3.41</text>
+<text x="564.0" y="376" text-anchor="middle" font-size="12" font-weight="bold" fill="#191919">Difícil</text>
+<line x1="64" x2="664" y1="356" y2="356" stroke="#666666" stroke-width="1"/>
+<text x="664" y="392" text-anchor="end" font-size="10" fill="#666666">Barra: promedio de 5 escenarios · punto: cada escenario</text>
+</svg><figcaption>Figura 2. Tiempo de búsqueda por nivel (escala logarítmica). El costo no se grafica porque es igual en las cuatro configuraciones.</figcaption></figure></section>
+<section id="glosario"><h2>Glosario</h2><dl>
+<dt>BFS</dt><dd>Búsqueda en anchura: explora por niveles. Es la línea base; encuentra el óptimo pero revisa muchos estados.</dd>
+<dt>A* + hN</dt><dd>A* con la suma de distancias Manhattan de cada caja a su destino más cercano.</dd>
+<dt>A* + hM + esquinas</dt><dd>A* con la mejor asignación caja–destino (Manhattan) y poda de esquinas. Propuesta principal.</dd>
+<dt>A* + hE + esquinas + estática</dt><dd>A* con la mejor asignación usando la distancia de empuje, poda de esquinas y de celdas muertas. Propuesta mejorada.</dd>
+<dt>Nodos expandidos</dt><dd>Estados que el algoritmo sacó de la frontera y revisó.</dd>
+<dt>Nodos generados</dt><dd>Estados sucesores creados al expandir (incluye los que luego se descartan o ya se conocían).</dd>
+<dt>Memoria máxima</dt><dd>Mayor cantidad de estados guardados a la vez: frontera + revisados.</dd>
+<dt>Tiempo de búsqueda</dt><dd>Solo el algoritmo, en milisegundos. No incluye la animación de la interfaz.</dd>
+<dt>Costo</dt><dd>Movimientos del montacargas en la solución (caminar o empujar, 1 cada uno).</dd>
+<dt>Empujes</dt><dd>Movimientos de la solución que mueven una caja.</dd>
+<dt>Penetrancia</dt><dd>Longitud de la solución / nodos generados. Mide qué tan directa fue la búsqueda.</dd>
+<dt>Ramificación efectiva b*</dt><dd>Hijos por nodo que tendría un árbol uniforme con la misma profundidad y los mismos nodos generados. Mientras más cerca de 1, mejor guiada la búsqueda.</dd>
+<dt>Ramificación promedio</dt><dd>Nodos generados / nodos expandidos.</dd>
+<dt>Estados descartados</dt><dd>Sucesores eliminados por una regla de poda (esquina, celda muerta) o por h = ∞.</dd>
+<dt>± desviación</dt><dd>Desviación estándar muestral entre los 5 escenarios del nivel (n − 1).</dd>
+</dl></section>
+</main></body></html>

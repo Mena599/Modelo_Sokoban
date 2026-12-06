@@ -1,5 +1,6 @@
 """Pruebas de los experimentos (paso 12): correr.py y exportar.py, con el nivel fácil."""
 
+import codecs
 import statistics
 import xml.etree.ElementTree as ET
 
@@ -64,6 +65,12 @@ def test_exportar_archivos(exportado):
         assert (d / nombre).stat().st_size > 0
     ET.parse(d / "grafica_expandidos.svg")  # SVG bien formado
     ET.parse(d / "grafica_tiempo.svg")
+    html = (d / "tablas.html").read_text(encoding="utf-8")
+    assert html.startswith("<!DOCTYPE html>")
+    for titulo in ("Tabla 1", "Tabla 2", "Tabla 3", "Tabla 4", "Glosario"):
+        assert titulo in html
+    assert html.count("<svg") == 2 and 'id="titulo-expandidos"' in html and 'id="titulo-tiempo"' in html
+    assert (d / "tabla_principal.csv").read_bytes().startswith(codecs.BOM_UTF8)  # BOM para Excel
 
 
 def test_tabla_principal(filas, exportado):

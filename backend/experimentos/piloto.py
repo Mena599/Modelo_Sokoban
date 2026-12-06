@@ -125,7 +125,7 @@ def correr(niveles=None, repeticiones: int = REPETICIONES, configs=None, salida:
                 })
     if salida is not None:
         salida.parent.mkdir(parents=True, exist_ok=True)
-        with salida.open("w", newline="", encoding="utf-8") as f:
+        with salida.open("w", newline="", encoding="utf-8-sig") as f:
             w = csv.DictWriter(f, fieldnames=list(filas[0]))
             w.writeheader()
             w.writerows(filas)

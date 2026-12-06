@@ -130,7 +130,7 @@ def correr(niveles=NIVELES, repeticiones: int = R, configs=None, mostrar=print, 
 
 def escribir_csv(filas: list[dict], ruta: Path) -> None:
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    with ruta.open("w", newline="", encoding="utf-8") as f:
+    with ruta.open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(filas[0]))
         w.writeheader()
         for fila in filas:

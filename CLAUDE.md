@@ -148,7 +148,8 @@ Integradora_Sokoban/
 │   └── experimentos/
 │       ├── piloto.py         # corrida piloto: límites y carga (paso 11)
 │       ├── correr.py         # calentamiento, R = 5, límites -> corridas.csv
-│       └── exportar.py       # tablas CSV, gráfica SVG y resumen.md
+│       ├── exportar.py       # tablas CSV, gráficas SVG y resumen.md
+│       └── reporte.py        # tablas.html: reporte legible para la profesora
 │
 ├── frontend/                 # HTML, CSS y JavaScript
 │   ├── index.html
@@ -277,6 +278,7 @@ Estado serializado como un solo entero: posición del montacargas y posiciones d
 
 - Mapa de demostración `datos/demo/caja_contra_la_pared.txt` (grupo "Demostración (sin solución)" en la interfaz; `listar_demos()`, fuera de los experimentos): la caja de abajo solo puede deslizarse por la pared y los destinos están arriba. BFS revisa 754 estados; A* + hM, 348; A* + hE lo detecta en el estado inicial (h = ∞) sin expandir nada.
 - La traza tiene una columna de descartados: por fila, los sucesores eliminados y su regla, y el acumulado; si el inicial se descarta, `final.inicial_descartado` lo dice. Una prueba comprueba que suman lo de la medición.
+- Reporte legible `documents/resultados/tablas.html` (`experimentos/reporte.py`, lo llama `exportar()`): Tabla 1 esfuerzo, Tabla 2 calidad y ramificación, Tabla 3 podas (familia × combinación), Tabla 4 detalle por escenario, gráficas en línea y glosario; mejor valor del nivel resaltado; se imprime a PDF. Los CSV se escriben en `utf-8-sig` (BOM) para Excel; `leer_corridas` lee con `utf-8-sig`.
 - Gráfica de tiempo `grafica_tiempo.svg` (misma función que la de nodos, `grafica_barras_log`). El costo no se grafica porque es igual en las 4 configuraciones; `resumen.md` lo explica.
 - Parámetro de URL nuevo: `paso=N` (con `auto=1`) detiene la animación en el paso N; útil para capturas de la traza.
 - Capturas en `documents/capturas/`: exploración BFS, solución hM (medio) y hE (difícil), escena 3D, mapa sin solución con BFS y traza con descartados.

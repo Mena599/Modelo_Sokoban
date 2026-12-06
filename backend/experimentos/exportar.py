@@ -8,6 +8,9 @@ Salidas en documents/resultados/:
 - grafica_expandidos.svg: nodos expandidos por nivel en escala logarítmica.
 - grafica_tiempo.svg: tiempo de búsqueda por nivel en escala logarítmica.
 - resumen.md: las mismas tablas en Markdown, para copiarlas al artículo.
+- tablas.html: reporte legible (tablas con unidades, gráficas y glosario); ver reporte.py.
+
+Los CSV se escriben en UTF-8 con BOM (utf-8-sig) para que Excel muestre bien los acentos.
 
 Reglas: las filas con límite alcanzado no entran en promedios (se cuentan en n_limite).
 La desviación es muestral (n − 1). La reducción es 1 − valor / base, calculada por
@@ -47,7 +50,7 @@ METRICAS = ("expandidos", "generados", "memoria_max", "costo", "empujes", "penet
 
 def leer_corridas(ruta: Path) -> list[dict]:
     filas = []
-    with Path(ruta).open(encoding="utf-8") as f:
+    with Path(ruta).open(encoding="utf-8-sig") as f:
         for crudo in csv.DictReader(f):
             fila = {}
             for k, v in crudo.items():
@@ -149,7 +152,7 @@ def tabla_podas(filas: list[dict]) -> list[dict]:
 
 
 def escribir_csv(filas: list[dict], ruta: Path) -> None:
-    with ruta.open("w", newline="", encoding="utf-8") as f:
+    with ruta.open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(filas[0]))
         w.writeheader()
         for fila in filas:
@@ -320,10 +323,14 @@ def exportar(corridas: Path, salida: Path = RESULTADOS, mostrar=print) -> dict:
     }
     for nombre, tabla in archivos.items():
         escribir_csv(tabla, salida / nombre)
-    (salida / "grafica_expandidos.svg").write_text(grafica_expandidos(principal, filas), encoding="utf-8")
-    (salida / "grafica_tiempo.svg").write_text(grafica_tiempo(principal, filas), encoding="utf-8")
+    svg_exp, svg_tiempo = grafica_expandidos(principal, filas), grafica_tiempo(principal, filas)
+    (salida / "grafica_expandidos.svg").write_text(svg_exp, encoding="utf-8")
+    (salida / "grafica_tiempo.svg").write_text(svg_tiempo, encoding="utf-8")
     (salida / "resumen.md").write_text(resumen_md(principal, podas), encoding="utf-8")
-    mostrar(f"Exportado en {salida}: {', '.join(list(archivos) + ['grafica_expandidos.svg', 'grafica_tiempo.svg', 'resumen.md'])}")
+    from backend.experimentos.reporte import reporte_html  # importa este módulo: se carga aquí
+    (salida / "tablas.html").write_text(reporte_html(principal, podas, filas, svg_exp, svg_tiempo), encoding="utf-8")
+    extras = ["grafica_expandidos.svg", "grafica_tiempo.svg", "resumen.md", "tablas.html"]
+    mostrar(f"Exportado en {salida}: {', '.join(list(archivos) + extras)}")
     return {"principal": principal, "podas": podas}
 
 

@@ -63,7 +63,7 @@ function finalHTML(fin, i) {
   const flechas = fin.movimientos.length
     ? fin.movimientos.map((m) => `<span class="${m.empuje ? "empuje" : ""}">${m.flecha}</span>`).join(" ")
     : `<span class="sin-solucion">${escapar(fin.texto)}</span>`;
-  const costo = fin.costo === null ? "" : `<div class="costo">Costo = ${numero.format(fin.costo)} · ${numero.format(fin.empujes)} empujes</div>`;
+  const costo = fin.costo === null ? "" : `<div class="costo">Costo = ${numero.format(fin.costo)} ${fin.costo === 1 ? "movimiento" : "movimientos"} · ${numero.format(fin.empujes)} ${fin.empujes === 1 ? "empuje" : "empujes"}</div>`;
   return `<tr class="final" data-i="${i}"><td class="paso">Fin</td>`
     + `<td class="nota-final">${notaFinal(fin)}</td>`
     + `<td colspan="4" class="ruta-final">${costo}<div class="flechas">${flechas}</div></td></tr>`;

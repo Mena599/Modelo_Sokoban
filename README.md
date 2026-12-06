@@ -67,7 +67,7 @@ Corre las configuraciones de los experimentos en los 15 mapas, comprueba que no 
 python -m backend.experimentos.correr
 ```
 
-Corre 16 configuraciones en los 15 mapas (calentamiento + 5 repeticiones, unos 5 s) y escribe en `documents/resultados/`: `corridas.csv` (datos crudos), `tabla_principal.csv`, `reduccion_vs_bfs.csv`, `efecto_podas.csv`, `grafica_expandidos.svg`, `grafica_tiempo.svg` y `resumen.md` (las tablas en Markdown). Para regenerar solo las tablas: `python -m backend.experimentos.exportar`.
+Corre 16 configuraciones en los 15 mapas (calentamiento + 5 repeticiones, unos 5 s) y escribe en `documents/resultados/`: `corridas.csv` (datos crudos), `tabla_principal.csv`, `reduccion_vs_bfs.csv`, `efecto_podas.csv`, `grafica_expandidos.svg`, `grafica_tiempo.svg` `resumen.md` (las tablas en Markdown) y **`tablas.html`**, el reporte legible para mostrar: tablas con unidades, promedio ± desviación, mejor valor resaltado, gráficas y glosario. Se abre con doble clic, se imprime a PDF con Ctrl + P y sus tablas se copian a Word o Excel. Los CSV llevan BOM para que Excel muestre bien los acentos. Para regenerar solo las tablas: `python -m backend.experimentos.exportar` (cerrar antes los CSV si están abiertos en Excel, que los bloquea).
 
 ## API
 
